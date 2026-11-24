@@ -1,105 +1,118 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Start</title>
+    <title>Start Treasure Hunt</title>
 </head>
 <body>
+
 <h1>Start <span id="treasureHunt"></span></h1>
 
-<p> Provide your Name to start the Treasure Hunt</p>
+<p>Enter your name to start the Treasure Hunt.</p>
 
-<form>
-    <input type="text" placeholder="Enter your Name" id="playerName">
-    <input type="button" value="Start" onclick="start()" />
+<form id="startForm">
+    <input
+            type="text"
+            id="playerName"
+            placeholder="Enter your name"
+            maxlength="30"
+            required
+    >
+    <button type="submit">Start Game</button>
 </form>
-<!-- Location developer: tells the player if location is on or if there is a problem -->
+
 <p id="locationMessage">Checking your location...</p>
-
-
-<label for="player">Your name</label>
-<input type="text" id="player" maxlength="30" placeholder="e.g. Alex" autocomplete="nickname">
+<p id="feedback"></p>
 
 <script>
-    const treasureHuntNameElement = document.getElementById("treasureHunt"c);
-    const playerNameElement = document.getElementById("playerName");
     const params = new URLSearchParams(window.location.search);
 
-    if (!params.has("name") || !params.has("uuid")) {
-        alert("Please enter a valid name and uuid to start the Treasure Hunt.");
-        location.href="app.html";
-    }
-    treasureHuntNameElement.innerHTML = params.get("name");
+    const uuid = params.get("uuid");
+    const huntName = params.get("name");
 
-    function start() {
-        const playerName = playerNameElement.value;
-        const appName = "TEAM_G"
-        const uuid = params.get("uuid");
-        const START_URL = "https://codecyprus.org/th/api/start?" + "player=" + encodeURIComponent(playerName) + "&app=" + appName + "&treasure-hunt-id=" + uuid;
-        fetch(START_URL)
-        .then(res => res.json())
-        .then(data => {
-            console.log(data);
-            if(data.status === "OK") {
-               sessionStorage.setItem("session", data.session);
-               sessionStorage.setItem("player", playerName);
-                location.href = 'question.html'
+    const huntElement = document.getElementById("treasureHunt");
+    const feedbackElement = document.getElementById("feedback");
+
+    if (!uuid) {
+        alert("No treasure hunt selected.");
+        location.href = "app.html";
+    }
+
+    huntElement.textContent = huntName || "Treasure Hunt";
+
+    document.getElementById("startForm").addEventListener("submit",
+        async function(event) {
+
+            event.preventDefault();
+
+            const playerName = document.getElementById("playerName").value.trim();
+
+            if (!playerName) {
+                feedbackElement.textContent = "Please enter your name.";
+                return;
             }
-            else{
-                alert(data.errorMessages);
+
+            feedbackElement.textContent = "Starting game...";
+
+            const appName = "TEAM_G";
+
+            const START_URL =
+                "https://codecyprus.org/th/api/start?" +
+                "player=" + encodeURIComponent(playerName) +
+                "&app=" + encodeURIComponent(appName) +
+                "&treasure-hunt-id=" + encodeURIComponent(uuid);
+
+            try {
+                const response = await fetch(START_URL);
+                const data = await response.json();
+
+                console.log(data);
+
+                if (data.status === "OK") {
+
+                    sessionStorage.setItem("session", data.session);
+                    sessionStorage.setItem("player", playerName);
+
+                    // Go to Question 1
+                    location.href =
+                        "question.html?sessionID=" +
+                        encodeURIComponent(data.session);
+
+                } else {
+                    feedbackElement.textContent =
+                        data.errorMessages || "Unable to start game.";
+                }
+
+            } catch (error) {
+                feedbackElement.textContent =
+                    "Connection error. Please try again.";
+                console.error(error);
             }
-        })
-
-    }
-    // Location developer: check the location before the hunt starts
-    // (the updates every 2 minutes are sent from the question page by location.js)
-    const locationMessageElement = document.getElementById("locationMessage");
-
-    // Runs when the browser gives the location
-    function locationAllowed() {
-        locationMessageElement.textContent = "Location is on. Your position will be sent to the game every 2 minutes.";
-        locationMessageElement.style.color = "green";
-    }
-
-    // Runs when the browser cannot give the location, each error has its own message
-    function locationBlocked(error) {
-        let message = "Something went wrong while finding your location.";
-
-        if (error.code === error.PERMISSION_DENIED) {
-            message = "Location permission was denied. Please allow location in your browser settings, some clues need it.";
         }
-        else if (error.code === error.POSITION_UNAVAILABLE) {
-            message = "Your position is not available right now. Check your GPS or signal.";
-        }
-        else if (error.code === error.TIMEOUT) {
-            message = "Finding your location took too long. Check your GPS or signal.";
-        }
+    );
 
-        locationMessageElement.textContent = message;
-        locationMessageElement.style.color = "red";
+    // Check player's location
+    const locationMessage =
+        document.getElementById("locationMessage");
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            () => {
+                locationMessage.textContent = "Location is enabled.";
+            },
+            () => {
+                locationMessage.textContent =
+                    "Location permission is unavailable. Some clues may need it.";
+            },
+            { timeout: 10000 }
+        );
+    } else {
+        locationMessage.textContent =
+            "Your browser does not support location.";
     }
-
-    // Ask the browser for the position
-    function checkLocation() {
-        if (!navigator.geolocation) {
-            locationMessageElement.textContent = "Your browser does not support location.";
-            locationMessageElement.style.color = "red";
-            return;
-        }
-        navigator.geolocation.getCurrentPosition(locationAllowed, locationBlocked, { timeout: 10000 });
-    }
-
-    checkLocation();
-
 </script>
-
 
 </body>
 </html>
 
-
-</script>
-
-
-</body>
-</html>

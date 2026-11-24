@@ -2,170 +2,745 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Question</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <title>Treasure Hunt Game</title>
 </head>
 <body>
-<h2 id = "questionText"></h2>
-<p id = "question"></p>
-<p id = "feedback"></p>
 
-<div  id = "answersArea"></div>
-<div id = "skipArea"></div>
-<form>
-    <input type="button" value="Submit" />
-</form>
+<h1>Treasure Hunt</h1>
 
+<p id="player"></p>
+<p id="progress">Loading...</p>
+<p id="score">Score: --</p>
+
+<h2 id="questionText">Loading question...</h2>
+<p id="questionType"></p>
+
+<div id="answerSection" hidden>
+    <div id="answerInput"></div>
+
+    <button type="button" id="submitButton"
+            onclick="submitAnswer()">
+        Submit Answer
+    </button>
+
+    <button type="button" id="skipButton"
+            onclick="skipQuestion()" hidden>
+        Skip Question
+    </button>
+</div>
+
+<p id="feedback"></p>
+
+<button type="button" id="nextButton"
+        onclick="getQuestion()" hidden>
+    Next Question
+</button>
+
+<div id="locationSection" hidden>
+    <h3>Location</h3>
+    <p id="locationMessage"></p>
+
+    <button type="button" id="locationButton"
+            onclick="updateLocation()">
+        Update My Location
+    </button>
+</div>
+
+<p id="message"></p>
+
+<div id="resultsSection" hidden>
+    <h2>Treasure Hunt Completed!</h2>
+    <p id="finalScore"></p>
+
+    <button type="button" onclick="getLeaderboard()">
+        View Leaderboard
+    </button>
+
+    <button type="button"
+            onclick="location.href='app.html'">
+        Play Another Hunt
+    </button>
+</div>
+
+<div id="leaderboardSection" hidden>
+    <h2>Leaderboard</h2>
+    <p id="leaderboardMessage"></p>
+
+    <table border="1" cellpadding="8">
+        <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Player</th>
+            <th>Score</th>
+        </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+    </table>
+</div>
 
 <script>
+    // API and session information
+    const API_URL = "https://codecyprus.org/th/api/";
 
+    const params =
+        new URLSearchParams(window.location.search);
 
+    const sessionID =
+        params.get("sessionID") ||
+        sessionStorage.getItem("session");
 
-    // Get the player's session
-    const params = new URLSearchParams(window.location.search);
-    const sessionID = params.get("sessionID");
+    // HTML elements
+    const playerElement =
+        document.getElementById("player");
 
-    // Check whether a session exists
-    if (!params.has("sessionID")) {
-        alert("No active game session found.");
-        location.href = "app.html";
-    }
+    const progressElement =
+        document.getElementById("progress");
 
-    // Get HTML elements
+    const scoreElement =
+        document.getElementById("score");
+
     const questionTextElement =
         document.getElementById("questionText");
 
-    const questionElement =
-        document.getElementById("question");
+    const questionTypeElement =
+        document.getElementById("questionType");
+
+    const answerSection =
+        document.getElementById("answerSection");
 
     const answerInput =
         document.getElementById("answerInput");
 
+    const submitButton =
+        document.getElementById("submitButton");
+
+    const skipButton =
+        document.getElementById("skipButton");
+
+    const nextButton =
+        document.getElementById("nextButton");
+
     const feedbackElement =
         document.getElementById("feedback");
 
-    // Create the question API URL
-    const QUESTION_URL =
-        "https://codecyprus.org/th/api/question?session=" +
-        sessionID;
+    const messageElement =
+        document.getElementById("message");
 
-    // Load a question
-    async function loadQuestion() {
+    const locationSection =
+        document.getElementById("locationSection");
 
+    const locationMessage =
+        document.getElementById("locationMessage");
+
+    const locationButton =
+        document.getElementById("locationButton");
+
+    const resultsSection =
+        document.getElementById("resultsSection");
+
+    const finalScoreElement =
+        document.getElementById("finalScore");
+
+    const leaderboardSection =
+        document.getElementById("leaderboardSection");
+
+    const leaderboardBody =
+        document.getElementById("leaderboardBody");
+
+    const leaderboardMessage =
+        document.getElementById("leaderboardMessage");
+
+    // Game variables
+    let currentQuestionType = "";
+    let questionCompleted = false;
+    let requestInProgress = false;
+    let requiresLocation = false;
+    let lastLocationUpdate = 0;
+
+    // Start loading the game
+    if (!sessionID) {
+        alert("No active session found.");
+        location.href = "app.html";
+    } else {
+        playerElement.textContent =
+            "Player: " +
+            (sessionStorage.getItem("player") || "Guest");
+
+        getQuestion();
+    }
+
+    // Display API errors
+    function showError(data) {
+        messageElement.textContent =
+            (data.errorMessages ||
+                ["Something went wrong."]).join("\n");
+    }
+
+    // Retrieve question
+    function getQuestion() {
+
+        if (requestInProgress) {
+            return;
+        }
+
+        requestInProgress = true;
+        questionCompleted = false;
+
+        answerInput.innerHTML = "";
+        answerSection.hidden = true;
+        nextButton.hidden = true;
+        locationSection.hidden = true;
+        resultsSection.hidden = true;
+
+        submitButton.disabled = false;
+        skipButton.disabled = false;
+
+        feedbackElement.textContent = "";
+        messageElement.textContent = "";
+        questionTypeElement.textContent = "";
+        questionTextElement.textContent =
+            "Loading question...";
+
+        const QUESTION_URL =
+            API_URL + "question?session=" +
+            encodeURIComponent(sessionID);
 
         fetch(QUESTION_URL)
             .then(response => response.json())
             .then(data => {
-                console.log(data);
-                if (data.status === "OK") {
-                    if (data.completed) {
-                        document.getElementById("questionText").innerHTML =
-                            "Congratulations! You completed the treasure hunt.";
 
-                        document.getElementById("question").innerHTML = "";
-                        document.getElementById("answerArea").innerHTML = "";
-                        document.getElementById("skipArea").innerHTML = "";
+                console.log("Question response:", data);
+
+                if (data.status === "OK") {
+
+                    if (data.completed) {
+                        showCompletion();
                         return;
                     }
 
-                    document.getElementById("questionText").innerHTML =
+                    currentQuestionType =
+                        data.questionType;
+
+                    // API question text can contain HTML
+                    questionTextElement.innerHTML =
                         data.questionText;
 
-                    document.getElementById("question").innerHTML =
+                    questionTypeElement.textContent =
+                        "Question Type: " +
+                        currentQuestionType;
+
+                    progressElement.textContent =
                         "Question " +
                         (data.currentQuestionIndex + 1) +
-                        " of " +
-                        data.numOfQuestions;
+                        " of " + data.numOfQuestions;
 
-                    //displays the skip button only if the question can be skipped
-                    showAnswerInput(data.questionText);
-                    if (data.canBeSkipped) {
-                        document.getElementById("skipArea").innerHTML = "<button onclick= 'skipQuestion()'>Skip</button>";
-                    } else {
-                        document.getElementById("skipArea").innerHTML = "";
+                    displayAnswerInput(currentQuestionType);
+
+                    skipButton.hidden =
+                        !data.canBeSkipped;
+
+                    requiresLocation =
+                        data.requiresLocation === true;
+
+                    locationSection.hidden =
+                        !requiresLocation;
+
+                    if (requiresLocation) {
+                        locationMessage.textContent =
+                            "This question requires GPS location. " +
+                            "Update your location before answering.";
                     }
+
+                    getScore();
+
                 } else {
-                    alert(data.errorMessages);
+                    questionTextElement.textContent =
+                        "Unable to load question.";
+
+                    showError(data);
                 }
+
+            })
+            .catch(error => {
+                console.error("Question error:", error);
+                messageElement.textContent =
+                    "Unable to connect to the server.";
+            })
+            .finally(() => {
+                requestInProgress = false;
             });
     }
 
+    // Create input based on question type
+    function displayAnswerInput(questionType) {
 
-    // Submit the player's answer
-    async function submitAnswer() {
+        answerInput.innerHTML = "";
 
-        const answer = answerInput.value.trim();
+        let input;
 
-        if (!answer) {
-            feedbackElement.textContent =
-                "Please enter an answer.";
+        if (questionType === "INTEGER") {
+
+            input = document.createElement("input");
+            input.type = "number";
+            input.step = "1";
+            input.placeholder = "Enter a whole number";
+
+        } else if (questionType === "NUMERIC") {
+
+            input = document.createElement("input");
+            input.type = "number";
+            input.step = "any";
+            input.placeholder = "Enter a number";
+
+        } else if (questionType === "TEXT") {
+
+            input = document.createElement("input");
+            input.type = "text";
+            input.placeholder = "Enter your answer";
+
+        } else if (questionType === "BOOLEAN") {
+
+            input = document.createElement("select");
+
+            const choices = [
+                ["", "Choose an answer"],
+                ["true", "True"],
+                ["false", "False"]
+            ];
+
+            for (let i = 0; i < choices.length; i++) {
+                const option =
+                    document.createElement("option");
+
+                option.value = choices[i][0];
+                option.textContent = choices[i][1];
+
+                input.appendChild(option);
+            }
+
+        } else if (questionType === "MCQ") {
+
+            input = document.createElement("select");
+
+            const choices = [
+                ["", "Choose an answer"],
+                ["A", "A"],
+                ["B", "B"],
+                ["C", "C"],
+                ["D", "D"]
+            ];
+
+            for (let i = 0; i < choices.length; i++) {
+                const option =
+                    document.createElement("option");
+
+                option.value = choices[i][0];
+                option.textContent = choices[i][1];
+
+                input.appendChild(option);
+            }
+
+        } else {
+            messageElement.textContent =
+                "Unsupported question type: " +
+                questionType;
             return;
         }
 
-            const ANSWER_URL =
-                "https://codecyprus.org/th/api/answer?session=" +
-               sessionID +
-                "&answer=" +
-                answer;
+        input.id = "answer";
+        answerInput.appendChild(input);
+        answerSection.hidden = false;
+    }
 
-             fetch(ANSWER_URL)
+    // Submit answer
+    function submitAnswer() {
+
+        if (questionCompleted || requestInProgress) {
+            return;
+        }
+
+        const answerElement =
+            document.getElementById("answer");
+
+        if (!answerElement) {
+            return;
+        }
+
+        const answer = answerElement.value.trim();
+
+        if (answer === "") {
+            alert("Please enter or select an answer.");
+            return;
+        }
+
+        if (currentQuestionType === "INTEGER" &&
+            !Number.isInteger(Number(answer))) {
+            alert("Please enter a whole number.");
+            return;
+        }
+
+        if (currentQuestionType === "NUMERIC" &&
+            !Number.isFinite(Number(answer))) {
+            alert("Please enter a valid number.");
+            return;
+        }
+
+        if (requiresLocation &&
+            !confirm("Have you updated your GPS location?")) {
+            return;
+        }
+
+        const ANSWER_URL =
+            API_URL + "answer?session=" +
+            encodeURIComponent(sessionID) +
+            "&answer=" + encodeURIComponent(answer);
+
+        requestInProgress = true;
+        submitButton.disabled = true;
+        skipButton.disabled = true;
+
+        fetch(ANSWER_URL)
             .then(response => response.json())
             .then(data => {
-                console.log(data);
-            if (data.status === "OK") {
-                if (data.correct) {
+
+                console.log("Answer response:", data);
+
+                if (data.status === "OK") {
+
+                    questionCompleted = true;
 
                     feedbackElement.textContent =
-                        "Correct answer!";
+                        data.correct
+                            ? "Correct answer!"
+                            : "Incorrect answer!";
 
-                    if (data.completed) {
-                        questionTextElement.textContent =
-                            "Congratulations! You completed the treasure hunt.";
-
-                        answerInput.disabled = true;
-                        return;
+                    if (data.message) {
+                        feedbackElement.textContent +=
+                            " " + data.message;
                     }
 
-                    loadQuestion();
+                    if (data.scoreAdjustment !== undefined) {
+                        feedbackElement.textContent +=
+                            " Score change: " +
+                            data.scoreAdjustment;
+                    }
+
+                    answerElement.disabled = true;
+                    skipButton.hidden = true;
+
+                    getScore();
+
+                    if (data.completed) {
+                        showCompletion();
+                    } else {
+                        nextButton.hidden = false;
+                    }
 
                 } else {
-
-                    feedbackElement.textContent =
-                        "Incorrect answer. Try again.";
-
+                    showError(data);
+                    submitButton.disabled = false;
+                    skipButton.disabled = false;
                 }
 
-            } else {
+            })
+            .catch(error => {
+                console.error("Answer error:", error);
 
-                feedbackElement.textContent =
-                    "Unable to submit your answer.";
+                messageElement.textContent =
+                    "Unable to submit answer. Check your connection " +
+                    "and current question before retrying.";
 
-                alert(data.errorMessages);
-            }
-        });
+                // Check server state before resubmitting
+                nextButton.hidden = false;
+                nextButton.textContent = "Check Current Question";
+            })
+            .finally(() => {
+                requestInProgress = false;
+            });
     }
 
-    // Load the first question
-    if (sessionID) {
-        loadQuestion();
-    }
+    // Skip question
+    function skipQuestion() {
 
-    function skipQuestion(){
-        const SKIP_URL = "https://codecyprus.org/th/api/skip?session=" + sessionID;
+        if (questionCompleted || requestInProgress) {
+            return;
+        }
+
+        if (!confirm("Skip this question? You may lose points.")) {
+            return;
+        }
+
+        const SKIP_URL =
+            API_URL + "skip?session=" +
+            encodeURIComponent(sessionID);
+
+        requestInProgress = true;
+        submitButton.disabled = true;
+        skipButton.disabled = true;
 
         fetch(SKIP_URL)
-        .then(res=>res.json())
-        .then(data=>{
-            console.log(data);
-            if (data.status === "OK") {
-                document.getElementById("questionText").innerHTML ="Question Skipped!";
-                loadQuestion();
-            } else {
-                alert(data.errorMessages);
-            }
-        })
+            .then(response => response.json())
+            .then(data => {
 
+                console.log("Skip response:", data);
+
+                if (data.status === "OK") {
+
+                    questionCompleted = true;
+
+                    feedbackElement.textContent =
+                        data.message || "Question skipped.";
+
+                    if (data.scoreAdjustment !== undefined) {
+                        feedbackElement.textContent +=
+                            " Score change: " +
+                            data.scoreAdjustment;
+                    }
+
+                    answerSection.hidden = true;
+                    getScore();
+
+                    if (data.completed) {
+                        showCompletion();
+                    } else {
+                        nextButton.hidden = false;
+                    }
+
+                } else {
+                    showError(data);
+                    submitButton.disabled = false;
+                    skipButton.disabled = false;
+                }
+
+            })
+            .catch(error => {
+                console.error("Skip error:", error);
+
+                messageElement.textContent =
+                    "Unable to confirm skip. Check current question.";
+
+                nextButton.hidden = false;
+                nextButton.textContent = "Check Current Question";
+            })
+            .finally(() => {
+                requestInProgress = false;
+            });
     }
 
+    // Update GPS location
+    function updateLocation() {
+
+        if (!navigator.geolocation) {
+            locationMessage.textContent =
+                "Geolocation is not supported by your browser.";
+            return;
+        }
+
+        // Avoid sending updates too frequently
+        const now = Date.now();
+
+        if (now - lastLocationUpdate < 30000) {
+            locationMessage.textContent =
+                "Please wait 30 seconds between location updates.";
+            return;
+        }
+
+        locationButton.disabled = true;
+        locationMessage.textContent =
+            "Getting your location...";
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+
+                const latitude =
+                    position.coords.latitude;
+
+                const longitude =
+                    position.coords.longitude;
+
+                const LOCATION_URL =
+                    API_URL + "location?session=" +
+                    encodeURIComponent(sessionID) +
+                    "&latitude=" +
+                    encodeURIComponent(latitude) +
+                    "&longitude=" +
+                    encodeURIComponent(longitude);
+
+                fetch(LOCATION_URL)
+                    .then(response => response.json())
+                    .then(data => {
+
+                        console.log("Location response:", data);
+
+                        if (data.status === "OK") {
+                            lastLocationUpdate = Date.now();
+
+                            locationMessage.textContent =
+                                data.message ||
+                                "Location updated successfully.";
+                        } else {
+                            locationMessage.textContent =
+                                (data.errorMessages ||
+                                    ["Location update failed."])
+                                    .join("\n");
+                        }
+
+                    })
+                    .catch(error => {
+                        console.error("Location API error:", error);
+
+                        locationMessage.textContent =
+                            "Unable to send location to server.";
+                    })
+                    .finally(() => {
+                        locationButton.disabled = false;
+                    });
+            },
+            function(error) {
+                console.error("GPS error:", error);
+
+                locationMessage.textContent =
+                    "Unable to access location. " +
+                    "Check browser permissions.";
+
+                locationButton.disabled = false;
+            },
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    // Retrieve score
+    function getScore() {
+
+        const SCORE_URL =
+            API_URL + "score?session=" +
+            encodeURIComponent(sessionID);
+
+        fetch(SCORE_URL)
+            .then(response => response.json())
+            .then(data => {
+
+                console.log("Score response:", data);
+
+                if (data.status === "OK") {
+
+                    scoreElement.textContent =
+                        "Score: " + data.score;
+
+                    if (data.completed) {
+                        finalScoreElement.textContent =
+                            "Final Score: " + data.score;
+                    }
+
+                } else {
+                    showError(data);
+                }
+
+            })
+            .catch(error => {
+                console.error("Score error:", error);
+            });
+    }
+
+    // Game completion
+    function showCompletion() {
+
+        questionCompleted = true;
+
+        questionTextElement.textContent =
+            "Treasure Hunt Completed!";
+
+        questionTypeElement.textContent = "";
+        progressElement.textContent = "Finished";
+
+        answerSection.hidden = true;
+        nextButton.hidden = true;
+        locationSection.hidden = true;
+
+        resultsSection.hidden = false;
+
+        messageElement.textContent =
+            "Congratulations! You have completed the hunt.";
+
+        getScore();
+    }
+
+    // Retrieve leaderboard
+    function getLeaderboard() {
+
+        leaderboardSection.hidden = false;
+        leaderboardBody.innerHTML = "";
+
+        leaderboardMessage.textContent =
+            "Loading leaderboard...";
+
+        const LEADERBOARD_URL =
+            API_URL + "leaderboard?session=" +
+            encodeURIComponent(sessionID) +
+            "&sorted&limit=10";
+
+        fetch(LEADERBOARD_URL)
+            .then(response => response.json())
+            .then(data => {
+
+                console.log("Leaderboard response:", data);
+
+                if (data.status === "OK") {
+
+                    leaderboardMessage.textContent =
+                        "Treasure Hunt: " +
+                        data.treasureHuntName;
+
+                    const players = data.leaderboard;
+
+                    for (let i = 0; i < players.length; i++) {
+
+                        const row =
+                            document.createElement("tr");
+
+                        const rank =
+                            document.createElement("td");
+
+                        const player =
+                            document.createElement("td");
+
+                        const score =
+                            document.createElement("td");
+
+                        rank.textContent = i + 1;
+                        player.textContent = players[i].player;
+                        score.textContent = players[i].score;
+
+                        row.appendChild(rank);
+                        row.appendChild(player);
+                        row.appendChild(score);
+
+                        leaderboardBody.appendChild(row);
+                    }
+
+                } else {
+                    leaderboardMessage.textContent =
+                        (data.errorMessages ||
+                            ["Unable to load leaderboard."])
+                            .join("\n");
+                }
+
+            })
+            .catch(error => {
+                console.error("Leaderboard error:", error);
+
+                leaderboardMessage.textContent =
+                    "Unable to load leaderboard.";
+            });
+    }
 </script>
+
 </body>
 </html>
