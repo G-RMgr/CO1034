@@ -41,6 +41,7 @@
             <a href = "app.html">Play</a>
             <a href = "test.html">Test Result</a>
             <a href = "prompts_link.html">AI Credit</a>
+            
 
 
         </nav>
@@ -100,25 +101,62 @@ if (savedSession) {
 
 
     const LIST_URL = "https://codecyprus.org/th/api/list";
+
     fetch(LIST_URL)
-        .then(response => response.json())
+
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("HTTP error " + response.status);
+            }
+            return response.json();
+        })
         .then(data => {
+
+            const treasureHunts = data.treasureHunts || [];
+            const list = document.getElementById("treasureHunts");
+            const statusMessage = document.getElementById("statusMessage");
+
+            list.innerHTML = "";
+            statusMessage.textContent = "";
+
             if (data.status === "OK") {
-                const list = document.getElementById('treasureHunts');
-                const treasureHunts = data.treasureHunts;
+                if (treasureHunts.length === 0) {
+                    statusMessage.textContent = "No treasure hunts available at the moment.";
+                    return;
+                }
 
                 for (let i = 0; i < treasureHunts.length; i++) {
-                    let listItem = document.createElement('li');
-                    listItem.innerHTML = "<a href='start.html?uuid=" + treasureHunts[i].uuid + "'>" + treasureHunts[i].name + "</a>";
+                    const hunt = treasureHunts[i];
+                    const listItem = document.createElement("li");
+                    const link = document.createElement("a");
+
+                    link.href = "start.html?uuid=" + encodeURIComponent(hunt.uuid) +"&name=" + encodeURIComponent(hunt.name);
+                    link.textContent = hunt.name;
+
+                    listItem.appendChild(link);
                     list.appendChild(listItem);
                 }
+            } else {
+                const errorText = Array.isArray(data.errorMessages)
+                    ? data.errorMessages.join(", ")
+                    : data.errorMessages;
+                statusMessage.textContent = errorText || "Error fetching treasure hunts.";
             }
-            /* Displays an error message if the API request was unsuccessful */
-            else{
-                alert(data.errorMessages);
-            }
-
+        })
+        .catch(error => {
+            console.error("Error fetching treasure hunts:", error);
+            const list = document.getElementById("treasureHunts");
+            const statusMessage = document.getElementById("statusMessage");
+            list.innerHTML = "";
+            statusMessage.textContent = "An error occurred while fetching treasure hunts. Please try again later.";
         });
+
+
+
+
+
+
+
     </script>
 
 
