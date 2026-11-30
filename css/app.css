@@ -35,8 +35,8 @@ main h1 {
     text-decoration: none;
     font-size: 18px;
     font-weight: bold;
-}
 
+}
 #treasureHunts a:hover {
     background-color: #9BA685;
     color: #455230;
@@ -48,4 +48,80 @@ main h1 {
         grid-template-columns: 1fr;
         gap: 15px;
     }
+}
+
+.progress-wrap {
+    width: 100%;
+    height: 10px;
+    background-color: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0 14px;
+    max-width: 420px;
+}
+.progress-bar {
+    height: 100%;
+    background-color: #16a34a;
+    width: 0%;
+    transition: width 0.3s ease-in-out;
+}
+
+.anim-bounce {
+    color: #16a34a;
+    animation: msgBounce 0.4s ease;
+}
+
+.anim-shake {
+    color: #dc2626;
+    animation: msgShake 0.4s ease;
+}
+
+@keyframes msgBounce {
+    0%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-8px); }
+    70% { transform: translateY(-3px); }
+}
+
+@keyframes msgShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(7px); }
+    75% { transform: translateX(-4px); }
+
+}
+        
+
+.choice-group {
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width:100% ;
+    max-width: 420px;
+    margin: 12px auto;
+}
+
+.choice-btn {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 18px ;
+    font-weight: bold ;
+    min-height: 48px;
+    background-color: #EBEBD8;
+    color: #455230;
+    border:2px solid #9BA685 ;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.choice-btn:hover{
+    background-color: #9BA685;
+    color: #455230;
+}
+
+.choice-btn.selected {
+    background-color: #455230;
+    color: #EBEBD8;
+    border-color: #455230;
+    
 }
