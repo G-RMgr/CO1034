@@ -6,18 +6,72 @@
 </head>
 <body>
 
-<ol id = "leaderboard">
+<h1>Treasure Hunt Leaderboard</h1>
+<p id = "statusMessage">Loading leaderboard..</p>
 
-</ol>
+<ol id = "leaderboard"></ol>
+
+<p>
+    <a href="app.html"> Back to Treasure Hunts</a>
+</p>
+
+
+
+
 
 <script>
     const leaderboardElement = document.getElementById('leaderboard');
 
     const params = new URLSearchParams(window.location.search);
-    if (params.has("SessionID")){
+    const sessionId = params.get("session");
+    if (!sessionId){
         alert("Cannot show the leaderboard without session ID");
         location.href = "app.html";
+    } else {
+        getLeaderboard();
     }
+    function getLeaderboard() {
+
+        const LEADERBOARD_URL = `https://codecyprus.org/th/api/leaderboard?session=${sessionId}&sorted&limit=10`;
+        fetch(LEADERBOARD_URL)
+            .then(response => response.json())
+            .then(data => {
+                console.log(data);
+                if (data.status === "OK") {
+                    document.getElementById("statusMessage").textContent =
+                        "Leaderboard loaded successfully!";
+
+                    // Display leaderboard players
+                    data.leaderboard.forEach(player => {
+                        const listItem = document.createElement("li");
+                        listItem.textContent =
+                            player.player + " - " + player.score + " points";
+
+                        leaderboardElement.appendChild(listItem);
+
+                    });
+
+                } else {
+
+                    document.getElementById("statusMessage").textContent =
+                        "Could not load leaderboard: " +
+                        (data.errorMessages);
+
+                }
+
+            })
+
+            .catch(error => {
+
+                console.error("Leaderboard error:", error);
+
+                document.getElementById("statusMessage").textContent =
+                    "Network error. Could not load leaderboard.";
+
+            });
+    }
+
+
 </script>
 
 </body>

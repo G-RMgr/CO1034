@@ -17,8 +17,8 @@
 <p id="locationMessage">Checking your location...</p>
 
 
-<label for="player">Your name</label>
-<input type="text" id="player" maxlength="30" placeholder="e.g. Alex" autocomplete="nickname">
+<!--<label for="player">Your name</label>-->
+<!--<input type="text" id="player" maxlength="30" placeholder="e.g. Alex" autocomplete="nickname">-->
 
 <script>
     const treasureHuntNameElement = document.getElementById("treasureHunt");
@@ -41,9 +41,7 @@
         .then(data => {
             console.log(data);
             if(data.status === "OK") {
-               localStorage.setItem("session", data.session);
-               localStorage.setItem("player", playerName);
-                location.href = 'question.html'
+                location.href = `question.html?session=${data.session}`;
             }
             else{
                 alert(data.errorMessages);
