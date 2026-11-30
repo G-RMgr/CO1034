@@ -1,13 +1,9 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QR Scanner</title>
-
-    <script src=""></script>
 
     <style>
         body{
@@ -40,13 +36,16 @@
             padding:10px;
             margin-top:10px;
         }
-    </style> </head>
+    </style>
+</head>
 
-
+<body>
 
 <h1>Treasure Hunt QR Scanner</h1>
 
 <div id="reader"></div>
+
+<button id="flipButton">Flip camera</button>
 
 <div id="result">
     <h3>QR Result</h3>
@@ -61,47 +60,67 @@
         <button id="openButton" style="display:none;">
             Open URL
         </button>
-        <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-        <script>
-            const qrText = document.getElementById("qrText");
-            const answerBox = document.getElementById("answerBox");
-            const openButton = document.getElementById("openButton");
-
-            // uses the existing <div id="reader">
-            const scanner = new Html5Qrcode("reader");
-
-            function onScanSuccess(content) {
-                qrText.textContent = content;
-                answerBox.value = content;
-
-                if (content.startsWith("http://") || content.startsWith("https://")) {
-                    openButton.style.display = "inline-block";
-                    openButton.onclick = function () {
-                        window.open(content, "_blank", "noopener");
-                    };
-                } else {
-                    openButton.style.display = "none";
-                }
-            }
-
-            async function startScanner() {
-                try {
-                    // "environment" = rear camera on phones, falls back to the webcam on laptops
-                    await scanner.start(
-                        { facingMode: "environment" },
-                        { fps: 10, qrbox: { width: 250, height: 250 } },
-                        onScanSuccess
-                    );
-                } catch (error) {
-                    console.error(error);
-                    alert("Could not start the camera: " + error);
-                }
-            }
-
-            startScanner();
-        </script>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+    const qrText = document.getElementById("qrText");
+    const answerBox = document.getElementById("answerBox");
+    const openButton = document.getElementById("openButton");
+    const flipButton = document.getElementById("flipButton");
+
+    // uses the existing <div id="reader">
+    const scanner = new Html5Qrcode("reader");
+
+    // "environment" = rear camera
+    let facingMode = "environment";
+
+    function onScanSuccess(content) {
+        qrText.textContent = content;
+        answerBox.value = content;
+
+        if (content.startsWith("http://") || content.startsWith("https://")) {
+            openButton.style.display = "inline-block";
+            openButton.onclick = function () {
+                window.open(content, "_blank", "noopener");
+            };
+        } else {
+            openButton.style.display = "none";
+        }
+    }
+
+    async function startScanner() {
+        try {
+            await scanner.start(
+                { facingMode: facingMode },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                onScanSuccess
+            );
+        } catch (error) {
+            console.error(error);
+            alert("Could not start the camera: " + error);
+        }
+    }
+
+    // stop the current camera, switch front/rear, start again
+    flipButton.onclick = async function () {
+        flipButton.disabled = true;
+
+        try {
+            await scanner.stop();
+        } catch (error) {
+            console.error(error);
+        }
+
+        facingMode = (facingMode === "environment") ? "user" : "environment";
+
+        await startScanner();
+        flipButton.disabled = false;
+    };
+
+    startScanner();
+</script>
 
 </body>
 </html>
