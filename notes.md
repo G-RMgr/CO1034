@@ -201,3 +201,8 @@ nischal gajurel
 * Updated number, decimal, and text inputs for mobile
 * Replaced dropdown to MCQ style
 * Disabled skip button while skipping so the players cannot double skip
+
+# 30/11/2026
+* fixed session handling
+* Call API on Leaderboard
+* Remove the one player name input from start.html to avoid the unnecessary repetition
