@@ -27,7 +27,9 @@
     <div id="skipBox"></div>
 
     <script>
-        let sessionID = localStorage.getItem("session");
+        //let sessionID = localStorage.getItem("session");
+        const params = new URLSearchParams(window.location.search);
+        let sessionID = params.get("session");
 
         if (sessionID == null) {
             alert("No session found!");
@@ -43,7 +45,7 @@
 
             if (/time\s*(limit|expired|up)|run\s+out\s+of\s+time|finished\s+session/i.test(text)) {
                 let oldSession = sessionID;
-                localStorage.removeItem("session");
+                //localStorage.removeItem("session");
                 sessionID = null;
 
                 if (typeof stopLocationUpdates === "function") {
@@ -340,7 +342,7 @@
 
         function showFinished() {
             let finishedSession = sessionID;
-            localStorage.removeItem("session");
+            //localStorage.removeItem("session");
             sessionID = null;
 
             let bar = document.getElementById("progressBar");
