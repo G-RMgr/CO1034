@@ -36,6 +36,9 @@ Gaurav Rana Magar
 Abdus Saboor Qudwai
 
 * Did some work on /js api.js
+* Updated README.md
+* Updated index.html
+* Added first entries in api.js
 
 # 16/11/2026
 Gaurav Rana Magar
@@ -139,7 +142,62 @@ Suggesting ideas for marketing and promotion.
 Preparing promotional content to attract potential users.
 
 
+
+Abdus Saboor Qudwai
+
+Made major updates to the project structure and documentation
+
+Restructured the project layout and created documentation.txt
+
+Updated README.md with the team roster, Git handles, main file mapping, project structure guide, and AI credits
+
+Built and updated index.html
+
+Added head metadata, viewport scaling, stylesheet link, and analytics tracking tag
+
+Added header with logo container, brand tagline, and navigation links
+
+Added hero section, project scope, advantages list, team section, and marketing links (X follow button and Facebook page link)
+
+Worked on JavaScript and gameplay pages
+
+Started /js/api.js with initial API entries and moved handleQRCode into /js
+
+Updated start.html and app.html across gameplay updates
+
+Connected location.js with question.html and added live score display
+
+Added a progress bar along with bounce and shake animations
+
+Fixed the run-out-of-time bug and moved HTML files in and out of the html/ folder
+
+Improved question.html and button styling on 
+
+Fixed a broken search pattern in showError that stopped the page from loading
+
+Updated number, decimal, and text inputs for mobile (inputmode and enterkeyhint)
+
+Replaced dropdown selection with choice buttons, styled them in CSS, and prevented accidental double-skips by disabling the skip button while skipping
+
+
+
+
+
 # 23/11/2026
 nischal gajurel
 
 * implementing qr features
+
+# 25/11/2026
+* Added a rule that every answer gives +10 points
+* added live score
+* Added progress bar
+* Added bounce and shake animations
+* Fixed run-out-of-time bug
+
+
+# 30/11/2026
+* Fixed broken search pattern that was stopping question.html form running
+* Updated number, decimal, and text inputs for mobile
+* Replaced dropdown to MCQ style
+* Disabled skip button while skipping so the players cannot double skip
