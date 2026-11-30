@@ -89,4 +89,37 @@ main h1 {
 }
         
 
+.choice-group {
 
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width:100% ;
+    max-width: 420px;
+    margin: 12px auto;
+}
+
+.choice-btn {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 18px ;
+    font-weight: bold ;
+    min-height: 48px;
+    background-color: #EBEBD8;
+    color: #455230;
+    border:2px solid #9BA685 ;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.choice-btn:hover{
+    background-color: #9BA685;
+    color: #455230;
+}
+
+.choice-btn.selected {
+    background-color: #455230;
+    color: #EBEBD8;
+    border-color: #455230;
+    
+}
