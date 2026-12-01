@@ -3,13 +3,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>QR Scanner</title>
 
+    <link rel="stylesheet" href="css/style.css">
+
     <style>
+
+        body {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M40 700 L150 560 L260 700 Z M820 670 L930 520 L1040 670 Z M940 670 L1050 570 L1160 670 Z' fill='%239BA685' opacity='0.28'/%3E%3Cpath d='M0 800 L0 690 C150 640 250 700 400 660 C550 620 650 690 800 650 C950 610 1080 660 1200 630 L1200 800 Z' fill='%239BA685' opacity='0.30'/%3E%3Cpath d='M0 800 L0 745 C200 705 320 765 520 735 C720 705 900 775 1200 725 L1200 800 Z' fill='%23455230' opacity='0.16'/%3E%3Cpath d='M560 770 C560 690 820 700 740 600 S 420 520 500 410 S 840 320 740 210 S 520 150 600 70' fill='none' stroke='%23455230' stroke-width='6' stroke-linecap='round' stroke-dasharray='1 17' opacity='0.45'/%3E%3Ccircle cx='560' cy='770' r='13' fill='%23455230' opacity='0.5'/%3E%3Ccircle cx='740' cy='600' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Ccircle cx='500' cy='410' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Ccircle cx='740' cy='210' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Cpath d='M570 40 L630 100 M630 40 L570 100' fill='none' stroke='%23455230' stroke-width='9' stroke-linecap='round' opacity='0.5'/%3E%3Cg opacity='0.4' stroke='%23455230' fill='none' stroke-width='3'%3E%3Ccircle cx='170' cy='150' r='46'/%3E%3Cpath d='M170 104 L182 150 L170 196 L158 150 Z' fill='%23455230'/%3E%3Cpath d='M124 150 L170 138 L216 150 L170 162 Z'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+            background-repeat: repeat;
+            background-attachment: fixed;
+        }
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Page */
+        body {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #EBEBD8;
+            color: #455230;
+            font-family: "Arial", Arial, sans-serif;
+            font-size: 18px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        /* Grouped selector: buttons and the answer box use the same font */
+        button, input {
+            font-family: "Arial", Arial, sans-serif;
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            color: #455230;
+            font-size: 1.6em;
+        }
+
+        p {
+            color: #455230;
+        }
+
+        /* Camera */
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 16px;
+            background-color: #F8F8EE;
+            border: 2px solid #9BA685;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        /* Buttons Flip camera and Open URL */
+        button {
+            margin: 10px;
+            padding: 12px 24px;
+            background-color: #455230;
+            color: #EBEBD8;
+            border: 2px solid #9BA685;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #9BA685;
+            color: #455230;
+        }
+
+        button:focus {
+            outline: 3px solid #9BA685;
+            outline-offset: 2px;
+        }
+
+        /* hover so a disabled button does not change colour */
+        button:disabled {
+            background-color: #455230;
+            color: #EBEBD8;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Result box */
+        #result {
+            max-width: 500px;
+            margin: 24px auto 0;
+            padding: 20px;
+            background-color: #F8F8EE;
+            border: 2px solid #9BA685;
+            border-left: 8px solid #455230;
+            border-radius: 10px;
+        }
+
+        #result h3 {
+            margin: 0 0 12px;
+            color: #455230;
+            font-size: 1.1em;
+        }
+
+        /* The scanned text */
+        #qrText {
+            margin: 0 0 12px;
+            padding: 10px;
+            background-color: #EBEBD8;
+            border-radius: 10px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.95em;
+            overflow-wrap: anywhere;
+        }
+
+        /* Answer box */
+        #answerBox {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: #FFFFFF;
+            color: #455230;
+            border: 2px solid #5C6B45;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        #answerBox:focus {
+            outline: 3px solid #9BA685;
+            border-color: #455230;
+        }
         body{
             font-family: Arial, sans-serif;
             margin:20px;
             text-align:center;
+
+
         }
 
         #reader{
@@ -23,18 +153,22 @@
             padding:10px;
             border:1px solid #ddd;
             border-radius:10px;
+            background: rgba(255, 255, 255, 0.85);
         }
 
         button{
             padding:10px 20px;
-            margin:10px;
+            margin:200px;
             cursor:pointer;
+            text-align:center;
+
         }
 
         input{
             width:90%;
             padding:10px;
             margin-top:10px;
+            max-width:500px;
         }
     </style>
 </head>
