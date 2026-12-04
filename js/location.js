@@ -1,143 +1,99 @@
-// Location developer: geolocation, 2 minute update and error messages
 
-// we get the session ID from the local storage, which was set when the player logged in
-const locationSessionID = localStorage.getItem("session");
+// Location: get the position, send it to the API now and then every 2 minutes
+// The session ID comes from the URL (question.html?session=...)
+const locationSessionID = new URLSearchParams(window.location.search).get("session");
 
 // The location is sent every 2 minutes (in milliseconds)
 const UPDATE_TIME = 2 * 60 * 1000;
 
-// Get the HTML element that shows the location messages
-const locationElement =
-    document.getElementById("locationMessage");
+const locationElement = document.getElementById("locationMessage");
 
 // Show a message to the player (red for errors, green when everything is fine)
-function showLocationMessage(message, isError) {
-
-    if (!locationElement) {
-        return;
-    }
-
-    locationElement.textContent = message;
-
-    if (isError) {
-        locationElement.style.color = "red";
-    } else {
-        locationElement.style.color = "green";
+function showLocationMessage(message, color) {
+    if (locationElement) {
+        locationElement.innerHTML = message;
+        locationElement.style.color = color;
     }
 }
 
-// Send the player's location to the API
-async function sendLocation(latitude, longitude) {
+// Send the location data to the API (this promise always finishes, even on errors)
+function sendLocationToAPI(lat, lng) {
+    const url =
+        "https://codecyprus.org/th/api/location?session=" +
+        encodeURIComponent(locationSessionID) +
+        "&latitude=" +
+        latitude +
+        "&longitude=" +
+        longitude;
 
-    try {
-
-
-        const LOCATION_URL =
-            "https://codecyprus.org/th/api/location?session=" +
-            encodeURIComponent(locationSessionID) +
-            "&latitude=" +
-            latitude +
-            "&longitude=" +
-            longitude;
-
-        const response = await fetch(LOCATION_URL);
-        const data = await response.json();
-
-        if (data.status === "OK") {
-
-            // Print the location on the console for debugging
-            console.log("Location sent: " + latitude + ", " + longitude);
-
-            const time = new Date().toLocaleTimeString();
-
-            showLocationMessage(
-                "Location updated at " + time,
-                false
-            );
-
-        } else {
-
-            showLocationMessage(
-                "Unable to update your location.",
-                true
-            );
-
-            console.error(data.errorMessages);
-        }
-
-    } catch (error) {
-
-        showLocationMessage(
-            "Could not reach the server. Check your internet connection.",
-            true
-        );
-
-        console.error(error);
-    }
+    return fetch(url)
+        .then(response => response.json())
+        .then(jsonObject => {
+            if (jsonObject.status === "OK") {
+                showLocationMessage("Location updated at " + new Date().toLocaleTimeString(), "green");
+            } else {
+                showLocationMessage("Unable to update your location.", "red");
+            }
+        })
+        .catch(() => {
+            showLocationMessage("Could not reach the server. Check your internet connection.", "red");
+        });
 }
 
 // Runs when the browser finds the location
-function locationFound(position) {
-
-    sendLocation(
-        position.coords.latitude,
-        position.coords.longitude
-    );
+function sendLocation(position) {
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+    return sendLocationToAPI(lat, lng);
 }
 
-// Runs when the browser cannot find the location (each error has its own message)
+// Runs when the browser cannot find the location
 function locationError(error) {
-
     if (error.code === error.PERMISSION_DENIED) {
-
-        showLocationMessage(
-            "Location permission was denied. Please allow location in your browser settings.",
-            true
-        );
-
+        showLocationMessage("Location permission was denied. Please allow location in your browser settings.", "red");
     } else if (error.code === error.POSITION_UNAVAILABLE) {
-
-        showLocationMessage(
-            "Your position is not available right now. Check your GPS or signal.",
-            true
-        );
-
+        showLocationMessage("Your position is not available right now. Check your GPS or signal.", "red");
     } else if (error.code === error.TIMEOUT) {
-
-        showLocationMessage(
-            "Finding your location took too long. It will try again in 2 minutes.",
-            true
-        );
-
+        showLocationMessage("Finding your location took too long. It will try again in 2 minutes.", "red");
     } else {
-
-        showLocationMessage(
-            "Something went wrong while finding your location.",
-            true
-        );
+        showLocationMessage("Something went wrong while finding your location.", "red");
     }
 }
 
-// Ask the browser for the current position
+const locationOptions = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
+
+// Ask the browser for the position and send it
 function getLocation() {
-
-    if (!navigator.geolocation) {
-        showLocationMessage(
-            "Your browser does not support location.",
-            true
-        );
-        return;
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(sendLocation, locationError, locationOptions);
+    } else {
+        showLocationMessage("Your browser does not support location.", "red");
     }
-
-    navigator.geolocation.getCurrentPosition(
-        locationFound,
-        locationError,
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
 }
 
-// Start the location updates (send now, then every 2 minutes)
+// Send a fresh location straight away, used just before an answer is submitted
+function sendLocationNow() {
+    return new Promise(resolve => {
+        if (!navigator.geolocation) {
+            showLocationMessage("Your browser does not support location.", "red");
+            resolve();
+            return;
+        }
 
+        navigator.geolocation.getCurrentPosition(
+            position => {
+                sendLocation(position).then(resolve);
+            },
+            error => {
+                locationError(error);
+                resolve();
+            },
+            locationOptions
+        );
+    });
+}
+
+// Start the updates: send now, then every 2 minutes
 let locationIntervalID = null;
 
 function stopLocationUpdates() {
@@ -145,7 +101,6 @@ function stopLocationUpdates() {
         clearInterval(locationIntervalID);
         locationIntervalID = null;
     }
-
 }
 
 if (locationSessionID) {
@@ -158,7 +113,7 @@ function sendLocationNow(){
     return new Promise(function(resolve, reject) {
         if (!navigator.geolocation) {
             showLocationMessage(
-                        "your browser does not support location.",
+                "your browser does not support location.",
                 true
 
             );
