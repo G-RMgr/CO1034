@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Leader Board</title>
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/leaderboard.css">
 </head>
 <body>
@@ -15,22 +16,22 @@
     </header>
 
     <main>
-        <h2?>LeaderBoard</h2>
+        <h2>LeaderBoard</h2>
         <p> See your rank against other players</p>
 
         <!-- Displays loading  messages and errors -->
 
-        <p id="status" role=" status"> Loading Leaderboard</p>
+        <p id="status-message" role=" status"> Loading Leaderboard</p>
 
         <!-- Table for players rankings and scores -->
         <table>
-            <thread>
+            <thead>
                 <tr>
                     <th>Rank</th>
                     <th>Player Name</th>
                     <th>Score</th>
                 </tr>
-            </thread>
+            </thead>
 
             <!-- Player data will be added using JavaScript -->
             <tbody id="leaderboard-body">
