@@ -2,71 +2,54 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>leaderboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leader Board</title>
+    <link rel="stylesheet" href="css/leaderboard.css">
 </head>
 <body>
 
-<h1>Treasure Hunt Leaderboard</h1>
-<p id = "statusMessage">Loading leaderboard..</p>
+    <!-- Page header -->
+     
+    <header>
+        <h1>Treasure Hunt Adventure</h1>
+    </header>
 
-<ol id = "leaderboard"></ol>
+    <main>
+        <h2?>LeaderBoard</h2>
+        <p> See your rank against other players</p>
 
-<p>
-    <a href="app.html"> Back to Treasure Hunts</a>
-</p>
+        <!-- Displays loading  messages and errors -->
 
-<script>
-    const leaderboardElement = document.getElementById('leaderboard');
+        <p id="status" role=" status"> Loading Leaderboard</p>
 
-    const params = new URLSearchParams(window.location.search);
-    const sessionId = params.get("session");
-    if (!sessionId){
-        alert("Cannot show the leaderboard without session ID");
-        location.href = "app.html";
-    } else {
-        getLeaderboard();
-    }
-    function getLeaderboard() {
+        <!-- Table for players rankings and scores -->
+        <table>
+            <thread>
+                <tr>
+                    <th>Rank</th>
+                    <th>Player Name</th>
+                    <th>Score</th>
+                </tr>
+            </thread>
 
-        const LEADERBOARD_URL = `https://codecyprus.org/th/api/leaderboard?session=${sessionId}&sorted&limit=10`;
-        fetch(LEADERBOARD_URL)
-            .then(response => response.json())
-            .then(data => {
-                console.log(data);
-                if (data.status === "OK") {
-                    document.getElementById("statusMessage").textContent =
-                        "Leaderboard loaded successfully!";
+            <!-- Player data will be added using JavaScript -->
+            <tbody id="leaderboard-body">
 
-                    // Display leaderboard players
-                    data.leaderboard.forEach(player => {
-                        const listItem = document.createElement("li");
-                        listItem.textContent =
-                            player.player + " - " + player.score + " points";
+            </tbody>
 
-                        leaderboardElement.appendChild(listItem);
+        </table>
 
-                    });
+        <!-- refresh scores or return to the home page-->
 
-                } else {
+        <button id = "refresh-button">Refresh Leaderboard</button>
 
-                    document.getElementById("statusMessage").textContent =
-                        "Could not load leaderboard: " +
-                        (data.errorMessages);
-                }
+        <a href= "index.html">Back to Home</a>
 
-            })
 
-            .catch(error => {
+    </main>
 
-                console.error("Leaderboard error:", error);
-
-                document.getElementById("statusMessage").textContent =
-                    "Network error. Could not load leaderboard.";
-
-            });
-    }
-
-</script>
+    <!-- Connect the leaderboard functionality -->
+    <script type="module" src="js/leaderboard.js"></script>
 
 </body>
 </html>
