@@ -22,9 +22,9 @@ function sendLocationToAPI(lat, lng) {
         "https://codecyprus.org/th/api/location?session=" +
         encodeURIComponent(locationSessionID) +
         "&latitude=" +
-        latitude +
+        encodeURIComponent(lat) +
         "&longitude=" +
-        longitude;
+        encodeURIComponent(lng);
 
     return fetch(url)
         .then(response => response.json())
@@ -74,19 +74,39 @@ function getLocation() {
 // Send a fresh location straight away, used just before an answer is submitted
 function sendLocationNow() {
     return new Promise(resolve => {
+        let settled = false;
+        const finish = () => {
+            if (!settled) {
+                settled = true;
+                clearTimeout(fallbackTimer);
+                resolve();
+            }
+        };
+        
+        const fallbackTimer = setTimeout(() => {
+            showLocationMessage("Finding your location took too long. It will try again in 2 minutes.", "red");
+            finish();
+        }, 10000); // 10 seconds timeout
+
+         if (!navigator.geolocation) {
+            showLocationMessage("Your browser does not support location.", "red");
+            finish();
+            return;
+        }
+        
+
         if (!navigator.geolocation) {
             showLocationMessage("Your browser does not support location.", "red");
             resolve();
             return;
         }
-
         navigator.geolocation.getCurrentPosition(
             position => {
-                sendLocation(position).then(resolve);
+                sendLocation(position).catch(() => {}).finally(finish);
             },
             error => {
                 locationError(error);
-                resolve();
+                finish();
             },
             locationOptions
         );
@@ -106,37 +126,4 @@ function stopLocationUpdates() {
 if (locationSessionID) {
     getLocation();
     locationIntervalID = setInterval(getLocation, UPDATE_TIME);
-}
-// Send a fresh location straight away, used just before an answer is submitted
-
-function sendLocationNow(){
-    return new Promise(function(resolve, reject) {
-        if (!navigator.geolocation) {
-            showLocationMessage(
-                "your browser does not support location.",
-                true
-
-            );
-            resolve();
-            return;
-
-        }
-        navigator.geolocation.getCurrentPosition(
-            async function (position) {
-                await sendLocation(
-                    position.coords.latitude,
-                    position.coords.longitude
-                );
-                resolve();
-            },
-            function (error) {
-                locationError(error);
-                resolve();
-            },
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-        );
-
-
-    });
-
 }
