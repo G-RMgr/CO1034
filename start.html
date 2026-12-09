@@ -95,18 +95,17 @@
 
 <body>
 
-<div class="start-card"> </div>
-
+<div class="start-card">
 <h1>Start <span id="treasureHunt"></span></h1>
 
 <p> Provide your Name to start the Treasure Hunt</p>
-<form>
+    <form onsubmit="event.preventDefault(); start();">
     <input type="text" placeholder="Enter your Name" id="playerName">
     <input type="button" value="Start" onclick="start()" />
 </form>
 <!-- Location developer: tells the player if location is on or if there is a problem -->
 <p id="locationMessage">Checking your location...</p>
-
+</div>
 
 <!--<label for="player">Your name</label>-->
 <!--<input type="text" id="player" maxlength="30" placeholder="e.g. Alex" autocomplete="nickname">-->
