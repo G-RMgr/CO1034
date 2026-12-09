@@ -206,3 +206,6 @@ nischal gajurel
 * fixed session handling
 * Call API on Leaderboard
 * Remove the one player name input from start.html to avoid the unnecessary repetition
+* 12/9/2026
+* updating css
+* fixing error

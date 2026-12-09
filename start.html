@@ -3,12 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <title>Start</title>
+   <style>
+       body {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #EBEBD8;
+            color: #455230;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Cpath d='M0 800 L0 690 C150 640 250 700 400 660 C550 620 650 690 800 650 C950 610 1080 660 1200 630 L1200 800 Z' fill='%239BA685' opacity='0.30'/%3E%3Cpath d='M0 800 L0 745 C200 705 320 765 520 735 C720 705 900 775 1200 725 L1200 800 Z' fill='%23455230' opacity='0.16'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Card */
+       .start-card {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 25px;
+            background: rgba(248,248,238,0.95);
+            border: 2px solid #9BA685;
+            border-left: 8px solid #455230;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            animation: fadeUp 1s ease;
+        }
+        /* Heading */
+        .start-card h1 {
+            color: #455230;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.15);
+            animation: titleFloat 1.2s ease;
+        }
+        #treasureHunt {
+            color: #5C6B45;
+        }
+        /* Form */
+        .start-card form {
+            animation: fadeUp 1.5s ease;
+        }
+        /* Name Input */
+        .start-card input[type="text"] {
+            width: 100%;
+            max-width: 420px;
+            padding: 12px 16px;
+            background: #FFFFFF;
+            color: #455230;
+            border: 2px solid #5C6B45;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: 0.3s ease;
+        }
+        .start-card input[type="text"]:focus {
+            outline: 3px solid #9BA685;
+            border-color: #455230;
+        }
+        /* Start Button */
+        .start-card input[type="button"] {
+            margin-top: 15px;
+            padding: 14px 24px;
+            background-color: #455230;
+            color: #EBEBD8;
+            border: 2px solid #9BA685;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .start-card input[type="button"]:hover {
+            background-color: #9BA685;
+            color: #455230;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(69,82,48,0.35);
+        }
+        /* Location Message */
+        #locationMessage {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.65);
+            font-weight: bold;
+            animation: pulseLocation 2s infinite;
+        }
+
+    </style>
 </head>
+
 <body>
+
+<div class="start-card"> </div>
+
 <h1>Start <span id="treasureHunt"></span></h1>
 
 <p> Provide your Name to start the Treasure Hunt</p>
-
 <form>
     <input type="text" placeholder="Enter your Name" id="playerName">
     <input type="button" value="Start" onclick="start()" />
@@ -76,7 +167,6 @@
         locationMessageElement.textContent = message;
         locationMessageElement.style.color = "red";
     }
-
     // Ask the browser for the position
     function checkLocation() {
         if (!navigator.geolocation) {
@@ -90,9 +180,8 @@
     checkLocation();
 
 </script>
-
-
 </body>
+
 </html>
 
 
