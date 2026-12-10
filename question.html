@@ -170,12 +170,7 @@
                         group.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
                         btn.classList.add("selected");
 
-                        if (type == "MCQ") {
-                            group.querySelectorAll(".choice-btn").forEach(b => {
-                                b.disabled = true;
-                            });
-                            checkAnswer();
-                        }
+                        
                     });
                     group.appendChild(btn);
                 });
