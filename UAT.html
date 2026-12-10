@@ -1,161 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>User Acceptance Testing</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/app.css">
 </head>
-
 <body>
-    <header>
-        <h1>User Acceptance Testing</h1>
+<h1>User Acceptance Testing</h1>
 
+<p>
+    The purpose of User Acceptance Testing is to check whether
+    the application works correctly from the user's perspective.
+</p>
 
-        <p>
-            The purpose of User Acceptance Testing is to check whether
-            the application works correctly from the user's perspective.
-        </p>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="app.html">Play</a>
-            <a href="test.html">Test Result</a>
-        </nav>
-    </header>
-    <main>
-        <h2>UAT Test Cases &amp; Results</h2>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Test No.</th>
-                    <th>Task</th>
-                    <th>Expected Result</th>
-                    <th>Actual Result</th>
-                    <th>Tested By</th>
-                    <th>Passed</th>
-                </tr>
-            </thead>
+<table border="1">
+    <thead>
+    <tr>
+        <th>Task</th>
+        <th>Expected Result</th>
+        <th>Actual Result</th>
+        <th>Passed</th>
+    </tr>
+    </thead>
 
-            <tbody>
-                <tr>
-                    <td>UAT-1</td>
-                    <td>Browse Treasure Hunts</td>
-                    <td>User can view the available treasure hunts.</td>
-                    <td>Available treasure hunts are loaded.</td>
-                    <td>Abdus Saboor Qudwai</td>
-                    <td>Passed</td>
-                </tr>
+    <tbody>
+    <tr>
+        <td>Browse Treasure Hunts</td>
+        <td>User can view the available treasure hunts.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
+    <tr>
+        <td>Select a Treasure Hunt</td>
+        <td>Can select a treasure hunt and view its details.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
-                <tr>
-                    <td>UAT-2</td>
-                    <td>Select a Treasure Hunt</td>
-                    <td>Can select a treasure hunt and view its details.</td>
-                    <td>Navigation to treasure hunt start.html page with uuid and query parameters.</td>
-                    <td>Abdus Saboor Qudwai</td>
-                    <td>Passed</td>
-                </tr>
+    <tr>
+        <td>Start a Game</td>
+        <td>Enter player name and start the game successfully.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
-                <tr>
-                    <td>UAT-3</td>
-                    <td>Start a Game</td>
-                    <td>Enter player name and start the game successfully.</td>
-                    <td>Player name is entered and game starts.</td>
-                    <td>Abdus Saboor Qudwai</td>
-                    <td>Passed</td>
-                </tr>
+    <tr>
+        <td>Answer Different Questions</td>
+        <td>Answers the questions using the available answer formats.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
-                <tr>
-                    <td>UAT-4</td>
-                    <td>Answer Different Questions &amp; Location update</td>
-                    <td>Answers the questions using the available answer formats.</td>
-                    <td>Location is updated as the user progresses through the game, added 11 sec location fallback timeout prevented the app from freezing on "Getting location…".</td>
-                    <td>Gaurav Rana</td>
-                    <td>Passed</td>
-                </tr>
+    <tr>
+        <td>Skip a Question</td>
+        <td>Can skip a question when skipping is allowed.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
-                <tr>
-                    <td>UAT-5</td>
-                    <td>Skip a Question</td>
-                    <td>Can skip a question when skipping is allowed.</td>
-                    <td>question skipped cleanly, score updated and next question displayed</td>
-                    <td>Gaurav Rana</td>
-                    <td>Passed</td>
-                </tr>
+    <tr>
+        <td>Check Game Progress</td>
+        <td>User can see the current score and question progress.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
-                <tr>
-                    <td>UAT-6</td>
-                    <td>Check Game Progress &amp; Completion</td>
-                    <td>User can see the current score and question progress.</td>
-                    <td>Live Score, Progress bar and question counter updated accurately.</td>
-                    <td>Sarman Silwal</td>
-                    <td>Passed</td>
-                </tr>
+    <tr>
+        <td>View Leaderboard</td>
+        <td>leaderboard and player scores are displayed.</td>
+        <td>Pending</td>
+        <td>Pending</td>
+    </tr>
 
-                <tr>
-                    <td>UAT-7</td>
-                    <td>View Leaderboard</td>
-                    <td>leaderboard and player scores are displayed.</td>
-                    <td>ranked correctly, scores displayed accurately</td>
-                    <td>Sarman Silwal</td>
-                    <td>Passed</td>
-                </tr>
+    </tbody>
+</table>
 
-            </tbody>
-        </table>
+<h3>User Feedback</h3>
 
+<p>
+    Feedback from the testers about their experience using the
+    application
+</p>
 
-        <h3> User Feedback</h3>
-        <p>
-            Feedback from the testers about their experience using the
-            application
-        </p>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Test no.</th>
-                    <th>Tested by</th>
-                    <th>Result</th>
-                    <th>Feedback/Suggestion</th>
+<p>Pending user feedback</p>
 
-                </tr>
-            </thead>
+<table border="1">
+    <thead>
+    <th>Test no.</th>
+    <th>Tested by</th>
+    <th>Role</th>
+    <th>Result</th>
+    <th>Feedback/Suggestion</th>
 
-            <tbody>
-                <tr>
-                    <td>UAT-3</td>
-                    <td>Abdus Saboor Qudwai</td>
-                    <td>Passed</td>
-                    <td>Passing ?session= in URL works correctly and updates the location.</td>
-                </tr>
+    </thead>
+</table>
 
-                <tr>
-                    <td>UAT-4</td>
-                    <td>Gaurav Rana</td>
-                    <td>Passed</td>
-                    <td>Removing auto submit on MCQ and added timeout fallback prevented accidental submissions.</td>
-                </tr>
-
-                <tr>
-                    <td>UAT-7</td>
-                    <td>Sarman Silwal</td>
-                    <td>passed</td>
-                    <td>Leaderboard ranked correctly, scores render clearly.</td>
-                </tr>
-
-
-
-            </tbody>
-        </table>
-
-    </main>
-
-    <footer>
-        <p>Team-G UClan Cyprus (CO1034)</p>
-
-    </footer>
 </body>
-
 </html>
