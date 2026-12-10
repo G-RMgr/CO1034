@@ -86,18 +86,14 @@ function sendLocationNow() {
         const fallbackTimer = setTimeout(() => {
             showLocationMessage("Finding your location took too long. It will try again in 2 minutes.", "red");
             finish();
-        }, 10000); // 10 seconds timeout
+        }, 11000); // 11 seconds timeout
 
-         if (!navigator.geolocation) {
-            showLocationMessage("Your browser does not support location.", "red");
-            finish();
-            return;
-        }
+         
         
 
         if (!navigator.geolocation) {
             showLocationMessage("Your browser does not support location.", "red");
-            resolve();
+            finish();
             return;
         }
         navigator.geolocation.getCurrentPosition(

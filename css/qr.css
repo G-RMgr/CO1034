@@ -117,6 +117,35 @@ button:disabled {
     border-color: #455230;
 }
 
+#reader{
+    width:100%;
+    max-width:500px;
+    margin:auto;
+    background-color:#F8F8EE;
+}
+
+#result{
+    margin-top:30px;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+button{
+    padding:10px 20px;
+    margin:200px;
+    cursor:pointer;
+    text-align:center;
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin-top:10px;
+    max-width:500px;
+}
+
 body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M40 700 L150 560 L260 700 Z M820 670 L930 520 L1040 670 Z M940 670 L1050 570 L1160 670 Z' fill='%239BA685' opacity='0.28'/%3E%3Cpath d='M0 800 L0 690 C150 640 250 700 400 660 C550 620 650 690 800 650 C950 610 1080 660 1200 630 L1200 800 Z' fill='%239BA685' opacity='0.30'/%3E%3Cpath d='M0 800 L0 745 C200 705 320 765 520 735 C720 705 900 775 1200 725 L1200 800 Z' fill='%23455230' opacity='0.16'/%3E%3Cpath d='M560 770 C560 690 820 700 740 600 S 420 520 500 410 S 840 320 740 210 S 520 150 600 70' fill='none' stroke='%23455230' stroke-width='6' stroke-linecap='round' stroke-dasharray='1 17' opacity='0.45'/%3E%3Ccircle cx='560' cy='770' r='13' fill='%23455230' opacity='0.5'/%3E%3Ccircle cx='740' cy='600' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Ccircle cx='500' cy='410' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Ccircle cx='740' cy='210' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Cpath d='M570 40 L630 100 M630 40 L570 100' fill='none' stroke='%23455230' stroke-width='9' stroke-linecap='round' opacity='0.5'/%3E%3Cg opacity='0.4' stroke='%23455230' fill='none' stroke-width='3'%3E%3Ccircle cx='170' cy='150' r='46'/%3E%3Cpath d='M170 104 L182 150 L170 196 L158 150 Z' fill='%23455230'/%3E%3Cpath d='M124 150 L170 138 L216 150 L170 162 Z'/%3E%3C/g%3E%3C/svg%3E");
     background-size: cover;
