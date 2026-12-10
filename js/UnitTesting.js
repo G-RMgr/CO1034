@@ -14,12 +14,13 @@ function appendRow(table, cells) {
     table.appendChild(tr);
 }
 
-        
+
 function addResult(test, expected, computed) {
 
     const passed = expected === computed ? "Yes" : "No";
 
-    appendRow(testTable, [test, expected, computed, passed]);
+
+    appendRow(testTable, [test, expected, computed, passed])};
 
     async function getData(url) {
         try {
@@ -118,7 +119,7 @@ function addResult(test, expected, computed) {
 
         const rawSize = Number(sizeElement?.value || 5);
         const size = Number.isFinite(rawSize) ? Math.max(0, Math.floor(rawSize)) : 5;
-        const Data = await getData(
+        const data = await getData(
             "https://codecyprus.org/th/test-api/leaderboard?size=" + size);
         const computed = data.status === "OK" ? data.numOfPlayers : "Failed";
         addResult("Leaderboard (User-Config Size)", size, computed);
@@ -133,4 +134,3 @@ function addResult(test, expected, computed) {
             }
         }
     }
-}
