@@ -52,13 +52,19 @@ async function testAll() {
             // 3. Question Type Test
             const questionData = await getData(
                 "https://codecyprus.org/th/api/question?session=" + session);
-            const questionResult = questionData.status === "OK" ? "Success" : "Failed";
-            addResult("Question Type", "Success", questionResult);
+            const questionResult = questionData.status === "OK"
+                ? "Question Received"
+                : "Failed";
+            addResult("Question Type", "Question Received", questionResult);
+
+
 
             // 4. Score Test
             const scoreData = await getData(
                 "https://codecyprus.org/th/api/score?session=" + session);
-            const scoreResult = scoreData.status === "OK" ? "Success" : "Failed";
+            const scoreResult = scoreData.status === "OK"
+                ? "Success"
+                : "Failed";
             addResult("Score", "Success", scoreResult);
 
         } else {
@@ -75,6 +81,8 @@ async function testAll() {
         addResult("Score", "Success", "Not tested");
 
     }
+
+
 
     // 5. Leaderboard Test (last)
     const size = Number(sizeElement.value);
