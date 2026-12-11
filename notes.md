@@ -209,3 +209,17 @@ nischal gajurel
 * 12/9/2026
 * updating css
 * fixing error
+
+# 11/12/2026
+Nijhum Nicholas
+
+* Added the QR code scanner to question.html using the Instascan library (js/instascan.min.js)
+  * Added a "Scan QR code" button that opens the camera preview and closes it again
+  * Scanned text is placed into the answer box, and the player still presses Submit
+  * Added a button to switch between cameras on phones with front and back cameras
+  * Fixed the blank instascan.min.js by replacing it with the full library file
+  * Fixed the camera preview not showing by adding autoplay, playsinline and muted to the video element
+* Checked js/location.js against question.html
+  * Location is sent when the page opens, every 2 minutes, and just before each answer
+  * Location updates stop when the hunt finishes or the session expires
+* Added a retry button for when a question fails to load
