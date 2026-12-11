@@ -4,131 +4,242 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>QR Scanner</title>
-
-    <script type="text/javascript" src="js/instascan.min.js"></script>
+    <title>Treasure Hunt QR Scanner</title>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/qr.css">
 
     <style>
-
-        
         * {
             box-sizing: border-box;
         }
 
-        /* Page */
         body {
-           
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M40 700 L150 560 L260 700 Z M820 670 L930 520 L1040 670 Z M940 670 L1050 570 L1160 670 Z' fill='%239BA685' opacity='0.28'/%3E%3Cpath d='M0 800 L0 690 C150 640 250 700 400 660 C550 620 650 690 800 650 C950 610 1080 660 1200 630 L1200 800 Z' fill='%239BA685' opacity='0.30'/%3E%3Cpath d='M0 800 L0 745 C200 705 320 765 520 735 C720 705 900 775 1200 725 L1200 800 Z' fill='%23455230' opacity='0.16'/%3E%3Cpath d='M560 770 C560 690 820 700 740 600 S 420 520 500 410 S 840 320 740 210 S 520 150 600 70' fill='none' stroke='%23455230' stroke-width='6' stroke-linecap='round' stroke-dasharray='1 17' opacity='0.45'/%3E%3Ccircle cx='560' cy='770' r='13' fill='%23455230' opacity='0.5'/%3E%3Ccircle cx='740' cy='600' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Ccircle cx='500' cy='410' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Ccircle cx='740' cy='210' r='14' fill='%23EBEBD8' stroke='%23455230' stroke-width='4' opacity='0.55'/%3E%3Cpath d='M570 40 L630 100 M630 40 L570 100' fill='none' stroke='%23455230' stroke-width='9' stroke-linecap='round' opacity='0.5'/%3E%3Cg opacity='0.4' stroke='%23455230' fill='none' stroke-width='3'%3E%3Ccircle cx='170' cy='150' r='46'/%3E%3Cpath d='M170 104 L182 150 L170 196 L158 150 Z' fill='%23455230'/%3E%3Cpath d='M124 150 L170 138 L216 150 L170 162 Z'/%3E%3C/g%3E%3C/svg%3E");
-            background-size: cover;
-            background-position: center;
-            background-repeat: repeat;
-            background-attachment: fixed;
-           
-        }
-
-        body{
+            margin: 0;
+            min-height: 100vh;
             font-family: Arial, sans-serif;
-            margin:20px;
-            text-align:center;
-
+            text-align: center;
+            color: #455230;
+            background-color: #ebebd8;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M40 700 L150 560 L260 700 Z M820 670 L930 520 L1040 670 Z M940 670 L1050 570 L1160 670 Z' fill='%239BA685' opacity='0.28'/%3E%3Cpath d='M0 800 L0 690 C150 640 250 700 400 660 C550 620 650 690 800 650 C950 610 1080 630 1200 600 L1200 800 Z' fill='%239BA685' opacity='0.30'/%3E%3Cpath d='M0 800 L0 745 C200 705 320 765 520 735 C720 705 900 775 1200 725 L1200 800 Z' fill='%23455230' opacity='0.16'/%3E%3Cpath d='M560 770 C560 690 820 700 740 600 S420 520 500 410 S840 320 740 210 S520 150 600 70' fill='none' stroke='%23455230' stroke-width='6' stroke-linecap='round' stroke-dasharray='1 17' opacity='0.45'/%3E%3Cpath d='M570 40 L630 100 M630 40 L570 100' fill='none' stroke='%23455230' stroke-width='9' stroke-linecap='round' opacity='0.5'/%3E%3C/svg%3E");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
         }
 
-        
+        .scanner-page {
+            width: min(100% - 2rem, 600px);
+            margin: 2rem auto;
+            padding: 1.25rem;
+            border: 1px solid #9ba685;
+            border-radius: 12px;
+            background: #f8f8ee;
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .camera-controls button {
+            padding: 0.65rem 1rem;
+            border: 1px solid #455230;
+            border-radius: 8px;
+            background: #455230;
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .camera-controls button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 460px;
+            margin: 1rem auto;
+        }
+
+        #answerBox {
+            display: block;
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 0.65rem;
+            border: 1px solid #9ba685;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        .scanner-page a {
+            color: #344422;
+            text-decoration: underline;
+        }
+
+        .scanner-page [hidden] {
+            display: none !important;
+        }
     </style>
 </head>
 
 <body>
+    <main class="scanner-page">
+        <h1>Treasure Hunt QR Scanner</h1>
+        <p>Start the camera and point it at a QR code.</p>
 
-<h1>Treasure Hunt QR Scanner</h1>
+        <div class="camera-controls">
+            <button id="startCameraButton" type="button" disabled>
+                Start camera
+            </button>
+            <button id="switchCameraButton" type="button" hidden>
+                Flip camera
+            </button>
+            <button id="stopCameraButton" type="button" hidden>
+                Stop camera
+            </button>
+        </div>
 
-<div id="reader"></div>
+        <p id="cameraStatus" role="status">Camera is off.</p>
+        <div id="reader"></div>
 
-// Asking for user command to start tye camera.
-<button id="Start Button">Start camera</button>
+        <section id="result" aria-labelledby="resultHeading">
+            <h2 id="resultHeading">QR result</h2>
 
-<video id="preview"></video>
+            <label for="answerBox">Scanned text</label>
+            <input id="answerBox" type="text" readonly
+                   placeholder="No QR code scanned yet">
 
-<div>
-    <button id="switchCameraButton" style= "display:none;">Flip Camera</button>
-</div>
+            <p>
+                <a id="openLink" target="_blank" rel="noopener noreferrer" hidden>
+                    Open scanned URL (new tab)
+                </a>
+            </p>
+        </section>
 
-<div id="result">
-    <h3>QR Result</h3>
-    <p id="qrText">No QR scanned yet</p>
+        <p><a href="app.html">Back to treasure hunts</a></p>
+    </main>
 
-    <input
-            type="text"
-            id="answerBox"
-            placeholder="Scanned text will appear here">
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-    <div>
-        <button id="openButton" style="display:none;">
-            Open URL
-        </button>
-    </div>
-</div>
+    <script>
+        const startButton = document.getElementById("startCameraButton");
+        const flipButton = document.getElementById("switchCameraButton");
+        const stopButton = document.getElementById("stopCameraButton");
+        const cameraStatus = document.getElementById("cameraStatus");
+        const answerBox = document.getElementById("answerBox");
+        const openLink = document.getElementById("openLink");
 
-<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script>
-    const qrText = document.getElementById("qrText");
-    const answerBox = document.getElementById("answerBox");
-    const openButton = document.getElementById("openButton");
-    const flipButton = document.getElementById("flipButton");
+        const scanner = typeof Html5Qrcode === "function"
+            ? new Html5Qrcode("reader")
+            : null;
 
-    // uses the existing <div id="reader">
-    const scanner = new Html5Qrcode("reader");
+        let facingMode = "environment";
+        let running = false;
+        let busy = false;
 
-    // "environment" = rear camera
-    let facingMode = "environment";
+        function updateButtons() {
+            startButton.hidden = running;
+            flipButton.hidden = !running;
+            stopButton.hidden = !running;
 
-    function onScanSuccess(content) {
-        qrText.textContent = content;
-        answerBox.value = content;
-
-        if (content.startsWith("http://") || content.startsWith("https://")) {
-            openButton.style.display = "inline-block";
-            openButton.onclick = function () {
-                window.open(content, "_blank", "noopener");
-            };
-        } else {
-            openButton.style.display = "none";
+            startButton.disabled = busy || !scanner;
+            flipButton.disabled = busy;
+            stopButton.disabled = busy;
         }
-    }
 
-    async function startScanner() {
-        try {
+        function onScanSuccess(content) {
+            answerBox.value = content;
+            openLink.hidden = true;
+            openLink.removeAttribute("href");
+
+            try {
+                const url = new URL(content.trim());
+
+                if (url.protocol === "https:" || url.protocol === "http:") {
+                    openLink.href = url.href;
+                    openLink.hidden = false;
+                }
+            } catch {
+                // Plain text remains available to copy.
+            }
+
+            cameraStatus.textContent = "QR code scanned.";
+        }
+
+        async function startCamera(mode) {
+            cameraStatus.textContent = "Starting camera…";
+
             await scanner.start(
-                { facingMode: facingMode },
-                { fps: 10, qrbox: { width: 250, height: 250 } },
+                { facingMode: mode },
+                { fps: 10 },
                 onScanSuccess
             );
-        } catch (error) {
-            console.error(error);
-            alert("Could not start the camera: " + error);
+
+            running = true;
+            facingMode = mode;
+            cameraStatus.textContent = "Camera is on. Point it at a QR code.";
         }
-    }
 
-    // stop the current camera, switch front/rear, start again
-    flipButton.onclick = async function () {
-        flipButton.disabled = true;
-
-        try {
+        async function stopCamera() {
             await scanner.stop();
-        } catch (error) {
-            console.error(error);
+            running = false;
+            cameraStatus.textContent = "Camera is off.";
         }
 
-        facingMode = (facingMode === "environment") ? "user" : "environment";
+        async function runCameraAction(action) {
+            if (busy || !scanner) return;
 
-        await startScanner();
-        flipButton.disabled = false;
-    };
+            busy = true;
+            updateButtons();
 
-    startScanner();
-</script>
+            try {
+                await action();
+            } catch (error) {
+                cameraStatus.textContent =
+                    "Camera error: " + (error?.message || String(error)) +
+                    " Check your camera permission and try again.";
+            } finally {
+                busy = false;
+                updateButtons();
+            }
+        }
 
+        startButton.addEventListener("click", () => {
+            runCameraAction(() => startCamera(facingMode));
+        });
+
+        stopButton.addEventListener("click", () => {
+            runCameraAction(stopCamera);
+        });
+
+        flipButton.addEventListener("click", () => {
+            runCameraAction(async () => {
+                const previousMode = facingMode;
+                const nextMode = previousMode === "environment"
+                    ? "user"
+                    : "environment";
+
+                await stopCamera();
+
+                try {
+                    await startCamera(nextMode);
+                } catch {
+                    await startCamera(previousMode);
+                    cameraStatus.textContent =
+                        "Could not switch cameras. The previous camera is still in use.";
+                }
+            });
+        });
+
+        if (!scanner) {
+            cameraStatus.textContent =
+                "The QR scanner failed to load. Reload the page and try again.";
+        }
+
+        updateButtons();
+    </script>
 </body>
 </html>
