@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Notes - Treasure Hunt Adventure</title>
+    <meta name="description" content="Project notes, team contributions, meeting minutes, progress log, and testing notes for the Team-G Treasure Hunt Adventure web application.">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="images/logo.png" alt="Treasure Hunt Logo">
+            <div>
+                <h1>Treasure Hunt app</h1>
+                <p>Solve clues, decode riddles, and race to uncover the final reward!</p>
+            </div>
+        </div>
+
+        <button class="hamburger" onclick="showMenu()" aria-label="Toggle menu">☰</button>
+
+        <nav id="menu">
+            <a href="index.html">Home</a>
+            <a href="app.html">Play</a>
+            <a href="test.html">Test Result</a>
+            <a href="prompts_link.md">AI Credit</a>
+        </nav>
+    </header>
+
+    <main>
+        <section id="overview">
+            <h1>Project Notes</h1>
+            <p>
+                Team-G documentation for the CO1034 Treasure Hunt web application built with the CodeCyprus Treasure Hunt API.
+                It records team contributions, in-person check-ins, progress milestones, testing coverage, and known limitations ahead of the final submission.
+            </p>
+        </section>
+
+        <section id="team">
+            <h2>Team &amp; Contributions</h2>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>GitHub Username</th>
+                        <th>Role &amp; Contribution Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Gaurav Rana Magar</td>
+                        <td>G-RMgr</td>
+                        <td>Repository coordination, core page and navigation integration, and release/deployment support across the project pages so all modules and links connect cleanly.</td>
+                    </tr>
+                    <tr>
+                        <td>Sarman Silwal</td>
+                        <td>SSarman-sys</td>
+                        <td>Core gameplay, UI/UX, and testing support across the application, contributing heavily to feature integration, game progress/leaderboard verification, and UAT checks.</td>
+                    </tr>
+                    <tr>
+                        <td>Muhammad Mahad</td>
+                        <td>Mahad-Devs</td>
+                        <td>Marketing outreach and analytics setup, including social media/community promotion and cookie/tracking configuration for site engagement.</td>
+                    </tr>
+                    <tr>
+                        <td>Abdus Saboor Qudwai</td>
+                        <td>abdussaboorq</td>
+                        <td>Built the hunt list and start flow (<code>app.html</code> and <code>start.html</code>), developed the question gameplay screen (<code>question.html</code>) with answer inputs, live score, progress bar, animations, skip, and timer handling, integrated location updates while fixing the "Getting location…" freeze with a fallback timeout, and contributed to leaderboard fixes, unit/UAT/usability testing, and project notes.</td>
+                    </tr>
+                    <tr>
+                        <td>Nischal Gajurel</td>
+                        <td>anishgazurel-crypto</td>
+                        <td>Implemented QR code scanning (<code>Qr.html</code>, <code>js/handleQRCode.js</code>, <code>js/instascan.min.js</code>) and geolocation handling (<code>js/location.js</code>), while contributing to CSS styling, UI elements, and marketing assets.</td>
+                    </tr>
+                    <tr>
+                        <td>Noor Al Ain</td>
+                        <td>nurella9</td>
+                        <td>Built and maintained leaderboard functionality and display (<code>LeaderBoard.html</code> and <code>js/leaderboard.js</code>) for ranking players and presenting scores.</td>
+                    </tr>
+                    <tr>
+                        <td>Nijham Nicholas</td>
+                        <td>nijhumcruze</td>
+                        <td>UI and front-end interface contributions supporting layout consistency and player experience across views.</td>
+                    </tr>
+                    <tr>
+                        <td>Raj Govindbhai</td>
+                        <td>—</td>
+                        <td>Team collaboration and testing/project support across development and review milestones.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="meetings">
+            <h2>Meeting Minutes</h2>
+
+            <h3>In-Person Kickoff &amp; API Walkthrough — 12/11/2026</h3>
+            <ul>
+                <li><strong>Attendees:</strong> Gaurav Rana Magar, Sarman Silwal, Abdus Saboor Qudwai, Nischal Gajurel, Noor Al Ain, Muhammad Mahad</li>
+                <li><strong>Discussed:</strong> Reviewed CO1034 requirements, CodeCyprus API endpoints in <code>js/api.js</code>, and core screens (<code>index.html</code>, <code>app.html</code>, <code>start.html</code>, <code>question.html</code>, <code>LeaderBoard.html</code>, <code>Qr.html</code>).</li>
+                <li><strong>Decisions:</strong> Split responsibilities across hunt selection/gameplay, QR &amp; geolocation, leaderboard, UI/CSS, testing, and marketing/analytics.</li>
+                <li><strong>Actions:</strong> Set up shared repository structure, test API responses, and draft initial page layouts.</li>
+            </ul>
+
+            <h3>Campus Lab Build &amp; Geolocation / Leaderboard Sync — 24/11/2026</h3>
+            <ul>
+                <li><strong>Attendees:</strong> Gaurav Rana Magar, Sarman Silwal, Abdus Saboor Qudwai, Nischal Gajurel, Noor Al Ain</li>
+                <li><strong>Discussed:</strong> Tested question rendering, live scoring, progress bars, skip/time-up behavior, QR scanning flow, location tracking, and leaderboard ranking.</li>
+                <li><strong>Decisions:</strong> Connect location updates directly into the question flow and address edge cases where location lookup could stall or leaderboard states needed cleanup.</li>
+                <li><strong>Actions:</strong> Refine <code>question.html</code> and <code>js/location.js</code> integration, polish <code>js/leaderboard.js</code> and <code>LeaderBoard.html</code>, and expand CSS styling in <code>css/style.css</code>.</li>
+            </ul>
+
+            <h3>In-Person Usability, Marketing &amp; Bug-Fix Session — 04/12/2026</h3>
+            <ul>
+                <li><strong>Attendees:</strong> Gaurav Rana Magar, Sarman Silwal, Abdus Saboor Qudwai, Muhammad Mahad, Nischal Gajurel, Noor Al Ain</li>
+                <li><strong>Discussed:</strong> Walked through real-device usability issues, accidental answer submissions on tap, "Getting location…" hanging on slow GPS, social/marketing links on <code>index.html</code>, and cookie/analytics tracking.</li>
+                <li><strong>Decisions:</strong> Require explicit manual Submit across question types, add an 11-second geolocation fallback timeout, and keep social/marketing elements clean and accurate.</li>
+                <li><strong>Actions:</strong> Implement manual Submit and the 11s location timeout fallback, update UAT and heuristic evaluations, and verify marketing/cookie setup.</li>
+            </ul>
+
+            <h3>Final Pre-Submission Review &amp; Testing Check — 10/12/2026</h3>
+            <ul>
+                <li><strong>Attendees:</strong> Gaurav Rana Magar, Sarman Silwal, Abdus Saboor Qudwai, Noor Al Ain</li>
+                <li><strong>Discussed:</strong> Reviewed unit tests (<code>js/UnitTesting.js</code>, <code>UnitTesting.html</code>, <code>test.html</code>), UAT results (<code>UAT.html</code>), usability evaluation, navigation links, and documentation (<code>README.md</code>, <code>prompts_link.md</code>, <code>notes.html</code>).</li>
+                <li><strong>Decisions:</strong> Keep UAT claims strictly aligned with verified behavior (without advertising unpersisted session resume), point documentation links to <code>notes.html</code>, and run a full link/archive check before the December 11 deadline.</li>
+                <li><strong>Actions:</strong> Finalize <code>notes.html</code>, update <code>index.html</code> and <code>app.html</code> links to <code>notes.html</code>, push final changes to GitHub, and test the live site on desktop and mobile.</li>
+            </ul>
+        </section>
+
+        <section id="progress-log">
+            <h2>Progress Log</h2>
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Updates</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>12/11/2026</td>
+                        <td>Gaurav Rana Magar</td>
+                        <td>
+                            <ul>
+                                <li>Initialized repository structure and base HTML/CSS layout across core pages.</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>16/11/2026</td>
+                        <td>Abdus Saboor Qudwai</td>
+                        <td>
+                            <ul>
+                                <li>Built hunt list and start screens (<code>app.html</code> and <code>start.html</code>) connected to the CodeCyprus API.</li>
+                                <li>Implemented <code>question.html</code> answer inputs, live score, progress bar, animations, skip handling, and time-up logic.</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>20/11/2026</td>
+                        <td>Nischal Gajurel &amp; Noor Al Ain</td>
+                        <td>
+                            <ul>
+                                <li>Added QR scanning support (<code>Qr.html</code>, <code>js/handleQRCode.js</code>, <code>js/instascan.min.js</code>) and geolocation module (<code>js/location.js</code>) plus CSS/UI updates.</li>
+                                <li>Built and refined leaderboard rendering and score display (<code>LeaderBoard.html</code>, <code>js/leaderboard.js</code>).  </li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>27/11/2026</td>
+                        <td>Muhammad Mahad &amp; Sarman Silwal</td>
+                        <td>
+                            <ul>
+                                <li>Added marketing/community links and cookie/analytics configuration.</li>
+                                <li>Collaborated on gameplay flow, UI polish, and end-to-end feature verification.</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>06/12/2026</td>
+                        <td>Abdus Saboor Qudwai</td>
+                        <td>
+                            <ul>
+                                <li>Connected geolocation updates into the question flow and added the 11-second fallback timeout to prevent "Getting location…" freezes.</li>
+                                <li>Standardized manual Submit buttons across question types to prevent accidental submissions and applied leaderboard fixes.</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>10/12/2026</td>
+                        <td>Abdus Saboor Qudwai, Gaurav Rana Magar &amp; Sarman Silwal</td>
+                        <td>
+                            <ul>
+                                <li>Completed unit tests (<code>try/catch</code> error handling, leaderboard size boundaries, invalid-session checks) and updated UAT and heuristic tables.</li>
+                                <li>Created <code>notes.html</code> and aligned navigation links across pages for final submission.</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+       
+        <section id="demo">
+            <h2>Demo</h2>
+            <p>
+                Visit <a href="https://g-rmgr.github.io/CO1034/" target="_blank" rel="noopener noreferrer">https://g-rmgr.github.io/CO1034/</a>,
+                open <strong>Play</strong> (<code>app.html</code>) to browse available treasure hunts, choose a hunt on <code>start.html</code>, enter a player name to begin,
+                answer or skip questions with manual Submit and location updates on <code>question.html</code>, scan QR codes via <code>Qr.html</code> when needed, and check rankings on <code>LeaderBoard.html</code>.
+                You can also inspect test results on <a href="test.html">Test Result</a> and <a href="UAT.html">UAT</a>.
+            </p>
+        </section>
+
+        <section id="notable-features">
+            <h2>Features You Might Not Notice</h2>
+            <ul>
+                <li><strong>Manual Submit across question types:</strong> Requires clicking/tapping Submit rather than auto-submitting on option tap, preventing accidental wrong answers or lost points.</li>
+                <li><strong>11-second geolocation fallback timeout:</strong> Prevents the UI from stalling indefinitely on "Getting location…" when GPS signal or browser location is delayed.</li>
+                <li><strong>Unit &amp; integration test suite:</strong> Covers <code>try/catch</code> error handling, leaderboard size boundaries, and invalid-session handling via <code>js/UnitTesting.js</code> and <code>UnitTesting.html</code>.</li>
+                <li><strong>Responsive UI &amp; tracking:</strong> Mobile hamburger navigation, viewport scaling, QR scanner support, social links, and analytics/cookie setup.</li>
+            </ul>
+        </section>
+
+        <section id="ai-usage">
+            <h2>AI Usage</h2>
+            <p>
+                Visual assets were generated using AI tools (documented in <a href="prompts_link.md">AI Prompts</a>).
+                AI was used strictly for media generation and brainstorming/drafting ideas; all code, testing, and final decisions were reviewed and verified by the team.
+            </p>
+        </section>
+
+        <section id="known-limitations">
+            <h2>Known Limitations</h2>
+            <ul>
+                <li>No separate dedicated Help or FAQ page is included yet.</li>
+                <li>Session resume is not persisted automatically from <code>start.html</code>, so resuming saved sessions is not advertised as a completed feature.</li>
+                <li>Live geolocation accuracy and fallback timing depend on browser location permissions and real-world device GPS conditions.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <div id="Container1">
+                <a href="https://github.com/G-RMgr/CO1034" target="_blank" rel="noopener noreferrer">GitHub Repository</a><br>
+                <a href="test.html">Test Page</a><br>
+                <a href="notes.html">Project Notes</a><br>
+                Images created using AI - <a href="prompts_link.md">AI Prompts</a><br>
+            </div>
+            <div id="Container2">
+                <p>Team-G UClan Cyprus</p>
+                <p>Computing Challenge</p>
+                <img src="images/uclan-cyprus.png" alt="Uni Logo">
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function showMenu() {
+            let menu = document.getElementById("menu");
+
+            if (menu.classList.contains("open")) {
+                menu.classList.remove("open");
+            } else {
+                menu.classList.add("open");
+            }
+        }
+    </script>
+</body>
+</html>
