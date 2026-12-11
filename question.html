@@ -8,7 +8,9 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/app.css">
     <link rel="stylesheet" href="css/question.css">
-
+    <style>
+        [hidden] { display: none !important; }
+    </style>
 </head>
 
 <body>
@@ -16,7 +18,7 @@
     <h2 id="questionTitle">Loading...</h2>
     <p id="questionNumber"></p>
     <p id="liveScore">Score: --</p>
-    <p id="message"></p>
+    <p id="message" role="status"></p>
     <p id="locationMessage"></p>
 
     <div class="progress-wrap">
@@ -25,143 +27,241 @@
 
     <div id="inputBox"></div>
     <br>
-    <button id="submitButton" onclick="checkAnswer()">Submit</button>
+    <button id="submitButton" type="button">Submit</button>
     <div id="skipBox"></div>
 
+    <!-- QR scanner (Instascan, as in the CO1034 QR worksheet) -->
+    <section id="qrSection">
+        <button id="scanButton" type="button">Scan QR code</button>
+
+        <div id="scanBox" hidden>
+            <video id="preview" style="max-width:100%;"></video>
+            <div>
+                <button id="switchCameraButton" type="button">Switch camera</button>
+                <button id="closeScanButton" type="button">Close scanner</button>
+            </div>
+        </div>
+
+        <p id="scanResult"></p>
+    </section>
 
     <script>
-        //let sessionID = localStorage.getItem("session");
+        // ---------- Session ----------
         const params = new URLSearchParams(window.location.search);
         let sessionID = params.get("session");
 
-        if (sessionID == null) {
-            alert("No session found!");
-            window.location.href = "app.html";
-        } else {
-            getQuestion();
+        let currentQuestionType = null;
+        let busy = false;
 
+        // ---------- Small helpers ----------
+        function $(id) {
+            return document.getElementById(id);
         }
 
-        function showError(errorMessages, fallback) {
-            let text = Array.isArray(errorMessages) ? errorMessages.join(" ") : (errorMessages || fallback);
-            document.getElementById("message").textContent = text;
+        function setMessage(text) {
+            $("message").textContent = text;
+        }
 
-            if (/time\s*(limit|expired|up)|run\s+out\s+of\s+time|finished\s+session/i.test(text)) {
-                let oldSession = sessionID;
-                //localStorage.removeItem("session");
+        function errorText(errorMessages, fallback) {
+            const list = Array.isArray(errorMessages) ? errorMessages : [errorMessages];
+            const text = list
+                .filter(m => typeof m === "string" && m.trim() !== "")
+                .join(" ");
+            return text || fallback;
+        }
+
+        function isExpiryMessage(text) {
+            return /time\s*(limit|expired|up)|run\s+out\s+of\s+time|finished\s+session/i.test(text);
+        }
+
+        function progressPercent(index, total) {
+            if (!Number.isInteger(index) || !Number.isInteger(total) || index < 0 || total <= 0) {
+                return 0;
+            }
+            return Math.min(100, Math.round(((index + 1) / total) * 100));
+        }
+
+        function scoreSuffix(data) {
+            const change = typeof data.scoreAdjustment === "number"
+                ? data.scoreAdjustment
+                : (typeof data.scoreChange === "number" ? data.scoreChange : 0);
+            if (change === 0) return "";
+            return " (" + (change > 0 ? "+" : "") + change + " pts)";
+        }
+
+        // Returns the cleaned answer, or null if it is not valid for the question type.
+        function normalizeAnswer(type, value) {
+            const answer = String(value ?? "").trim();
+            if (answer === "") return null;
+
+            switch (type) {
+                case "INTEGER":
+                    return /^[+-]?\d+$/.test(answer) ? answer : null;
+                case "NUMERIC":
+                case "DECIMAL":
+                    return Number.isFinite(Number(answer)) ? answer : null;
+                case "BOOLEAN":
+                    return /^(true|false)$/i.test(answer) ? answer.toLowerCase() : null;
+                case "MCQ":
+                    return /^[A-D]$/i.test(answer) ? answer.toUpperCase() : null;
+                default:
+                    return answer.length <= 100 ? answer : null;
+            }
+        }
+
+        // ---------- Saved session (for "Resume game" on app.html) ----------
+        function saveSession() {
+            if (sessionID) localStorage.setItem("session", sessionID);
+        }
+
+        function clearSavedSession(endedSession) {
+            if (localStorage.getItem("session") === endedSession) {
+                localStorage.removeItem("session");
+            }
+        }
+
+        // ---------- Busy state: stops double submits ----------
+        function setBusy(value) {
+            busy = value;
+            $("submitButton").disabled = value;
+            document.querySelectorAll("#skipBox button, #inputBox .choice-btn")
+                .forEach(b => b.disabled = value);
+        }
+
+        // Lets the player try again after a failed question load.
+        function showRetry() {
+            if (sessionID == null) return;
+            $("skipBox").innerHTML = '<button type="button" id="retryButton">Try again</button>';
+            $("retryButton").addEventListener("click", getQuestion);
+        }
+
+        // ---------- Errors ----------
+        function showError(errorMessages, fallback) {
+            const text = errorText(errorMessages, fallback);
+            setMessage(text);
+
+            if (isExpiryMessage(text)) {
+                const oldSession = sessionID;
+                clearSavedSession(oldSession);
                 sessionID = null;
 
                 if (typeof stopLocationUpdates === "function") {
                     stopLocationUpdates();
                 }
-                document.getElementById("questionTitle").textContent = "Time is up!";
-                document.getElementById("inputBox").innerHTML =
+
+                closeScanner();
+                $("qrSection").hidden = true;
+
+                $("questionTitle").textContent = "Time is up!";
+                $("inputBox").innerHTML =
                     '<p><a href="leaderboard.html?session=' + encodeURIComponent(oldSession) + '">View Leaderboard</a></p>' +
                     '<p><a href="app.html">Back to Treasure Hunts</a></p>';
-                document.getElementById("skipBox").innerHTML = "";
-                document.getElementById("submitButton").style.display = "none";
+                $("skipBox").innerHTML = "";
+                $("submitButton").style.display = "none";
             }
         }
 
+        // ---------- Load a question ----------
         function getQuestion() {
-            if (sessionID == null) {
-                return;
-            }
+            if (sessionID == null) return;
 
-            document.getElementById("questionTitle").innerHTML = "Loading...";
-            document.getElementById("questionNumber").innerHTML = "";
-            document.getElementById("message").innerHTML = "";
-            document.getElementById("message").classList.remove("anim-bounce", "anim-shake");
-            document.getElementById("inputBox").innerHTML = "";
-            document.getElementById("skipBox").innerHTML = "";
+            $("questionTitle").textContent = "Loading...";
+            $("questionNumber").textContent = "";
+            setMessage("");
+            $("message").classList.remove("anim-bounce", "anim-shake");
+            $("inputBox").innerHTML = "";
+            $("skipBox").innerHTML = "";
+            $("scanResult").textContent = "";
+            setBusy(true);
 
-
-
-            let url = "https://codecyprus.org/th/api/question?session=" + encodeURIComponent(sessionID);
+            const url = "https://codecyprus.org/th/api/question?session=" + encodeURIComponent(sessionID);
 
             fetch(url)
                 .then(r => r.json())
                 .then(data => {
-                    if (data.status == "OK") {
-                        if (data.completed == true) {
-                            showFinished();
-                        } else {
-                            document.getElementById("questionTitle").innerHTML = data.questionText;
-                            let current = data.currentQuestionIndex + 1;
-                            let bar = document.getElementById("progressBar");
-                            if (bar && data.numOfQuestions > 0) {
-                                bar.style.width = Math.round((current / data.numOfQuestions) * 100) + "%";
-                            }
-
-                            document.getElementById("questionNumber").innerHTML =
-                                "Question " + current + " of " + data.numOfQuestions;
-                            updateScore();
-
-
-                            makeInput(data.questionType);
-                            document.getElementById("submitButton").disabled = false;
-
-                            if (data.canBeSkipped == true) {
-                                document.getElementById("skipBox").innerHTML =
-                                    '<br><button onclick="skip()">Skip Question</button>';
-                            }
-                        }
-                    } else {
-                        document.getElementById("questionTitle").innerHTML = "Error!";
+                    if (data.status !== "OK") {
+                        $("questionTitle").textContent = "Error!";
                         showError(data.errorMessages, "Could not load question.");
+                        showRetry();
+                        return;
                     }
+
+                    if (data.completed === true) {
+                        showFinished();
+                        return;
+                    }
+
+                    // Question text from the server may contain HTML formatting.
+                    $("questionTitle").innerHTML = data.questionText;
+
+                    const current = data.currentQuestionIndex + 1;
+                    $("progressBar").style.width =
+                        progressPercent(data.currentQuestionIndex, data.numOfQuestions) + "%";
+                    $("questionNumber").textContent =
+                        "Question " + current + " of " + data.numOfQuestions;
+
+                    updateScore();
+
+                    currentQuestionType = data.questionType;
+                    makeInput(data.questionType);
+
+                    if (data.canBeSkipped === true) {
+                        $("skipBox").innerHTML =
+                            '<br><button type="button" id="skipButton">Skip Question</button>';
+                        $("skipButton").addEventListener("click", skip);
+                    }
+
+                    setBusy(false);
                 })
                 .catch(() => {
-                    document.getElementById("questionTitle").innerHTML = "Error!";
-                    document.getElementById("message").innerHTML =
-                        "Network error. Check your internet connection and refresh.";
+                    $("questionTitle").textContent = "Error!";
+                    setMessage("Network error. Check your internet connection and try again.");
+                    showRetry();
+                    setBusy(false);
                 });
         }
 
+        // ---------- Score ----------
         function updateScore() {
-            if (sessionID == null) {
-                return;
-            }
+            if (sessionID == null) return;
 
-            let url = "https://codecyprus.org/th/api/score?session=" + encodeURIComponent(sessionID);
+            const url = "https://codecyprus.org/th/api/score?session=" + encodeURIComponent(sessionID);
 
             fetch(url)
                 .then(r => r.json())
                 .then(data => {
-                    if (data.status == "OK") {
-                        document.getElementById("liveScore").textContent = "Score: " + data.score;
+                    if (data.status === "OK") {
+                        $("liveScore").textContent = "Score: " + data.score;
                     }
                 })
-                .catch(() => {
-                    console.error("Error fetching score.");
-                });
+                .catch(() => console.error("Error fetching score."));
         }
 
+        // ---------- Answer input depends on the question type ----------
         function makeInput(type) {
-            let box = document.getElementById("inputBox");
+            const box = $("inputBox");
             box.innerHTML = "";
 
-            if (type == "INTEGER") {
-                box.innerHTML = '<input type="number" name="userAnswer" id="userAnswer" step="1" inputmode="numeric" required placeholder="Enter a whole number">';
-            } else if (type == "NUMERIC" || type == "DECIMAL") {
-                box.innerHTML = '<input type="number" name="userAnswer" id="userAnswer" step="any" inputmode="decimal" required placeholder="Enter a number">';
-            } else if (type == "TEXT") {
-                box.innerHTML = '<input type="text" name="userAnswer" id="userAnswer" maxlength="100" required placeholder="Type your answer">';
-            } else if (type == "BOOLEAN" || type == "MCQ") {
-                let hidden = document.createElement("input");
+            if (type === "INTEGER") {
+                box.innerHTML = '<input type="number" id="userAnswer" step="1" inputmode="numeric" placeholder="Enter a whole number">';
+            } else if (type === "NUMERIC" || type === "DECIMAL") {
+                box.innerHTML = '<input type="number" id="userAnswer" step="any" inputmode="decimal" placeholder="Enter a number">';
+            } else if (type === "BOOLEAN" || type === "MCQ") {
+                const hidden = document.createElement("input");
                 hidden.type = "hidden";
-                hidden.name = "userAnswer";
                 hidden.id = "userAnswer";
-                hidden.required = true;
                 box.appendChild(hidden);
 
-                let group = document.createElement("div");
+                const group = document.createElement("div");
                 group.className = "choice-group";
 
-                let options = type == "BOOLEAN" ? [{ label: "True", value: "true" }, { label: "False", value: "false" }] : [{ label: "A", value: "A" }, { label: "B", value: "B" }, { label: "C", value: "C" }, { label: "D", value: "D" }];
+                const options = type === "BOOLEAN"
+                    ? [{ label: "True", value: "true" }, { label: "False", value: "false" }]
+                    : [{ label: "A", value: "A" }, { label: "B", value: "B" },
+                       { label: "C", value: "C" }, { label: "D", value: "D" }];
 
                 options.forEach(opt => {
-                    let btn = document.createElement("button");
+                    const btn = document.createElement("button");
                     btn.type = "button";
                     btn.textContent = opt.label;
                     btn.className = "choice-btn";
@@ -169,219 +269,264 @@
                         hidden.value = opt.value;
                         group.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("selected"));
                         btn.classList.add("selected");
-
-                        
                     });
                     group.appendChild(btn);
                 });
 
                 box.appendChild(group);
             } else {
-                box.innerHTML = "<select name='userAnswer' id='userAnswer' required><option value=''>Select an answer</option></select>";
+                // TEXT and any unknown type
+                box.innerHTML = '<input type="text" id="userAnswer" maxlength="100" placeholder="Type your answer">';
             }
         }
 
-
-
+        // ---------- Submit answer ----------
         function checkAnswer() {
-            if (sessionID == null) {
-                return;
-            }
+            if (sessionID == null || busy) return;
 
-            let input = document.getElementById("userAnswer");
+            const input = $("userAnswer");
             if (input == null) {
-                document.getElementById("message").innerHTML = "Question is not ready yet.";
-                document.querySelectorAll("#inputBox .choice-btn").forEach(b => b.disabled = false);
+                setMessage("Question is not ready yet.");
                 return;
             }
 
-            if (!input.checkValidity()) {
-                input.reportValidity();
-                document.querySelectorAll("#inputBox .choice-btn").forEach(b => b.disabled = false);
+            const answer = normalizeAnswer(currentQuestionType, input.value);
+            if (answer === null) {
+                setMessage("Please enter or choose a valid answer first.");
                 return;
             }
 
-            let answer = input.value.trim();
-            if (answer == "") {
-                document.getElementById("message").innerHTML = "Please write or choose an answer first.";
-                document.querySelectorAll("#inputBox .choice-btn").forEach(b => b.disabled = false);
-                return;
-            }
-
-            document.getElementById("message").innerHTML = "Getting location...";
-            document.getElementById("submitButton").disabled = true;
+            setBusy(true);
+            setMessage("Getting location...");
 
             if (typeof sendLocationNow === "function") {
-                sendLocationNow().then(() => {
-                    submitAnswer(answer);
-                });
+                Promise.resolve(sendLocationNow())
+                    .catch(() => { /* a location problem should not freeze the game */ })
+                    .then(() => submitAnswer(answer));
             } else {
                 submitAnswer(answer);
             }
         }
 
         function animateMessage(className) {
-            let msg = document.getElementById("message");
+            const msg = $("message");
             msg.classList.remove("anim-bounce", "anim-shake");
-            void msg.offsetWidth; // Trigger reflow to restart animation
+            void msg.offsetWidth;
             msg.classList.add(className);
         }
 
-
-
-
         function submitAnswer(answer) {
-            document.getElementById("message").innerHTML = "Checking answer...";
-            document.getElementById("message").classList.remove("anim-bounce", "anim-shake");
+            setMessage("Checking answer...");
+            $("message").classList.remove("anim-bounce", "anim-shake");
 
-
-            let url = "https://codecyprus.org/th/api/answer?session=" +
+            const url = "https://codecyprus.org/th/api/answer?session=" +
                 encodeURIComponent(sessionID) +
                 "&answer=" + encodeURIComponent(answer);
 
             fetch(url)
                 .then(r => r.json())
                 .then(data => {
-                    console.log("Answer response:", data);
-                    if (data.status == "OK") {
-                        let change = typeof data.scoreAdjustment === "number"
-                            ? data.scoreAdjustment
-                            : (typeof data.scoreChange === "number" ? data.scoreChange : null);
-                        let scoreText = (change !== null && change !== 0) ? " (" + (change > 0 ? "+" : "") + change + " pts)" : "";
+                    if (data.status !== "OK") {
+                        showError(data.errorMessages, "Could not check answer.");
+                        if (sessionID != null) setBusy(false);
+                        return;
+                    }
 
-                        if (data.correct == true) {
-                            document.getElementById("message").textContent = "Correct!" + scoreText;
-                            animateMessage("anim-bounce");
-                            updateScore();
-                            if (data.completed == true) {
-                                setTimeout(showFinished, 1000);
-                            } else {
-                                setTimeout(getQuestion, 1000);
-                            }
+                    const suffix = scoreSuffix(data);
+
+                    if (data.correct === true) {
+                        setMessage("Correct!" + suffix);
+                        animateMessage("anim-bounce");
+                        updateScore();
+
+                        if (data.completed === true) {
+                            setTimeout(showFinished, 1000);
                         } else {
-                            document.getElementById("message").textContent = "Wrong answer, try again!" + scoreText;
-                            animateMessage("anim-shake");
-                            updateScore();
-                            document.getElementById("submitButton").disabled = false;
-                            document.querySelectorAll("#inputBox .choice-btn").forEach(b => {
-                                b.disabled = false;
-
-                            });
+                            setTimeout(getQuestion, 1000);
                         }
                     } else {
-                        showError(data.errorMessages, "Could not check answer.");
-                        document.getElementById("submitButton").disabled = false;
+                        setMessage("Wrong answer, try again!" + suffix);
+                        animateMessage("anim-shake");
+                        updateScore();
+                        setBusy(false);
                     }
                 })
                 .catch(() => {
-                    document.getElementById("message").innerHTML = "Error! Could not send your answer.";
-                    document.getElementById("submitButton").disabled = false;
+                    setMessage("Error! Could not send your answer. Your answer is still in the box.");
+                    setBusy(false);
                 });
         }
 
-
+        // ---------- Skip ----------
         function skip() {
-            if (sessionID == null) {
-                return;
-            }
+            if (sessionID == null || busy) return;
 
-            let skipBtn = document.querySelector("#skipBox Button");
-            if (skipBtn) {
-                skipBtn.disabled = true;
-            }
+            if (!confirm("Skipping this question may deduct points. Continue?")) return;
 
-            if (!confirm("Skipping this question may deduct points. Continue?")) {
-                if (skipBtn) {
-                    skipBtn.disabled = false;
-                }
+            setBusy(true);
+            setMessage("Skipping question...");
 
-                return;
-            }
-
-            document.getElementById("message").innerHTML = "Skipping question...";
-
-            let url = "https://codecyprus.org/th/api/skip?session=" + encodeURIComponent(sessionID);
+            const url = "https://codecyprus.org/th/api/skip?session=" + encodeURIComponent(sessionID);
 
             fetch(url)
                 .then(r => r.json())
                 .then(data => {
-                    if (data.status == "OK") {
-                        if (data.completed == true) {
-                            showFinished();
-                        } else {
-                            document.getElementById("message").innerHTML = "Question skipped.";
-                            updateScore();
-                            setTimeout(getQuestion, 1000);
-                        }
-                    } else {
-
+                    if (data.status !== "OK") {
                         showError(data.errorMessages, "Could not skip question.");
-                        if (skipBtn) {
-                            skipBtn.disabled = false;
-                        }
-
-
-
+                        if (sessionID != null) setBusy(false);
+                        return;
                     }
 
+                    if (data.completed === true) {
+                        showFinished();
+                    } else {
+                        setMessage("Question skipped.");
+                        updateScore();
+                        setTimeout(getQuestion, 1000);
+                    }
                 })
                 .catch(() => {
-                    document.getElementById("message").innerHTML = "Error! Could not skip question.";
-                    if (skipBtn) {
-
-                        skipBtn.disabled = false;
-
-                    }
-
-
-
+                    setMessage("Error! Could not skip question.");
+                    setBusy(false);
                 });
         }
 
+        // ---------- Finished ----------
         function showFinished() {
-            let finishedSession = sessionID;
-            //localStorage.removeItem("session");
+            const finishedSession = sessionID;
+            clearSavedSession(finishedSession);
             sessionID = null;
 
-            let bar = document.getElementById("progressBar");
-            if (bar) {
-                bar.style.width = "100%";
-            }
+            $("progressBar").style.width = "100%";
 
             if (typeof stopLocationUpdates === "function") {
                 stopLocationUpdates();
             }
 
-            document.getElementById("questionTitle").textContent = "You finished the treasure hunt!";
-            document.getElementById("questionNumber").textContent = "";
-            document.getElementById("message").textContent = "Loading final score...";
-            document.getElementById("inputBox").innerHTML = "";
-            document.getElementById("skipBox").innerHTML = "";
-            document.getElementById("submitButton").style.display = "none";
+            closeScanner();
+            $("qrSection").hidden = true;
+
+            $("questionTitle").textContent = "You finished the treasure hunt!";
+            $("questionNumber").textContent = "";
+            setMessage("Loading final score...");
+            $("inputBox").innerHTML = "";
+            $("skipBox").innerHTML = "";
+            $("submitButton").style.display = "none";
 
             fetch("https://codecyprus.org/th/api/score?session=" + encodeURIComponent(finishedSession))
                 .then(r => r.json())
                 .then(data => {
-                    if (data.status == "OK") {
-                        document.getElementById("message").textContent = "Final Score: " + data.score;
-                    } else {
-                        document.getElementById("message").textContent = "Hunt complete!";
-                    }
+                    setMessage(data.status === "OK" ? "Final Score: " + data.score : "Hunt complete!");
                 })
-                .catch(() => {
-                    document.getElementById("message").textContent = "Hunt complete!";
-                })
+                .catch(() => setMessage("Hunt complete!"))
                 .finally(() => {
-                    document.getElementById("inputBox").innerHTML =
+                    $("inputBox").innerHTML =
                         '<p><a href="leaderboard.html?session=' + encodeURIComponent(finishedSession) + '">View Leaderboard</a></p>' +
                         '<p><a href="app.html">Back to Treasure Hunts</a></p>';
                 });
         }
 
+        // ---------- Start ----------
+        $("submitButton").addEventListener("click", checkAnswer);
 
-
+        if (sessionID == null) {
+            alert("No session found!");
+            window.location.href = "app.html";
+        } else {
+            saveSession();
+            getQuestion();
+        }
     </script>
 
+    <script src="js/instascan.min.js"></script>
+    <script>
+        // ---------- QR scanner ----------
+        let scanner = null;
+        let cameras = [];
+        let cameraIndex = 0;
+
+        if (typeof Instascan === "undefined") {
+            document.getElementById("qrSection").hidden = true;
+        } else {
+            scanner = new Instascan.Scanner({
+                continuous: true,
+                video: document.getElementById("preview"),
+                mirror: false,
+                captureImage: false,
+                backgroundScan: false,
+                refractoryPeriod: 5000,
+                scanPeriod: 1
+            });
+
+            scanner.addListener("scan", function (content) {
+                closeScanner();
+
+                const result = document.getElementById("scanResult");
+                result.textContent = "Scanned: " + content;
+
+                if (content.startsWith("http://") || content.startsWith("https://")) {
+                    const link = document.createElement("a");
+                    link.href = content;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.textContent = " Open link";
+                    result.appendChild(link);
+                }
+
+                // Fill the answer box, but let the player press Submit.
+                const answerInput = document.getElementById("userAnswer");
+                if (answerInput && answerInput.type !== "hidden") {
+                    answerInput.value = content;
+                }
+            });
+
+            document.getElementById("scanButton").addEventListener("click", openScanner);
+            document.getElementById("closeScanButton").addEventListener("click", closeScanner);
+            document.getElementById("switchCameraButton").addEventListener("click", switchCamera);
+        }
+
+        function startCamera() {
+            scanner.start(cameras[cameraIndex]).catch(function (error) {
+                console.error(error);
+                document.getElementById("scanResult").textContent = "Could not start the camera.";
+            });
+        }
+
+        function openScanner() {
+            const result = document.getElementById("scanResult");
+            document.getElementById("scanBox").hidden = false;
+            result.textContent = "Starting camera...";
+
+            Instascan.Camera.getCameras().then(function (found) {
+                if (found.length === 0) {
+                    result.textContent = "No cameras found.";
+                    return;
+                }
+                cameras = found;
+                cameraIndex = cameras.length - 1;   // usually the rear camera on phones
+                result.textContent = "Point the camera at a QR code.";
+                startCamera();
+            }).catch(function (error) {
+                console.error(error);
+                result.textContent = "Camera permission was denied or unavailable.";
+            });
+        }
+
+        function closeScanner() {
+            if (scanner) scanner.stop();
+            document.getElementById("scanBox").hidden = true;
+        }
+
+        function switchCamera() {
+            if (cameras.length < 2) {
+                document.getElementById("scanResult").textContent = "Only one camera found.";
+                return;
+            }
+            scanner.stop();
+            cameraIndex = (cameraIndex + 1) % cameras.length;
+            startCamera();
+        }
+    </script>
 
     <script src="js/location.js"></script>
 
