@@ -60,7 +60,7 @@ function locationError(error) {
     }
 }
 
-const locationOptions = { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 };
+const locationOptions = { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }; // 10 seconds timeout, 5 seconds cache
 
 // Ask the browser for the position and send it
 function getLocation() {
