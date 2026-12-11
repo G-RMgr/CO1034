@@ -9,7 +9,7 @@
 3. Nischal Gajurel (anishgazurel-crypto)
 4. Muhammad Mahad 
 5. Abdus Saboor Qudwai (abdussaboorq) 
-6. Nijham Nicholas (nijhumcruze) 
+6. Nijhum Nicholas (nijhumcruze) 
 7. Noor Al Ain (nurella9)
 9. Raj Govindbhai 
 
